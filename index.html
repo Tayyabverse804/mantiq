@@ -124,21 +124,24 @@
     <div class="cheat">
       <div>
         <h3>Shart aur loop</h3>
-        <code>agar umar &gt;= 13:
-    likho("bara")
-warnagar umar &gt;= 5:
-    likho("chhota")
-warna:
-    likho("bacha")
+        <code>likho "salam"
 
-har n mein ginti(1, 6):
-    likho(n)
+agar umar &gt;= 13
+likho "bara"
+warnagar umar &gt;= 5
+likho "chhota"
+warna
+likho "bacha"
+khatam
 
-jabtak sahi:
-    todo</code>
+dobara 5 dafa
+likho "Assalam-o-Alaikum"
+khatam</code>
         <h3>Kaam (function)</h3>
-        <code>kaam murabba(n):
-    wapas n * n</code>
+        <code>kaam murabba n
+wapas n * n
+khatam</code>
+        <p>Purana style bhi chalta hai — colon aur brackets wala bhi.</p>
       </div>
       <div>
         <h3>Aam kaam</h3>
@@ -1618,8 +1621,277 @@ Parser.prototype.stringNode = function (tok) {
   return { t: 'string', value: v.value, line: tok.line };
 };
 
+/* ==================== Simple style (brackets ke baghair) ====================
+ * Naya asaan andaaz, puranay ke saath chalta hai:
+ *   likho "salam"
+ *   agar naam "Tayyab" hai
+ *   likho "wah bro"
+ *   warna
+ *   likho "salam bhai"
+ *   khatam
+ *   dobara 5 dafa
+ *   likho "Assalam-o-Alaikum"
+ *   khatam
+ * Ye lines andar puranay style mein badal jati hain, interpreter wohi hai. */
+
+function simpleSplitComment(line) {
+  var quote = null;
+  for (var i = 0; i < line.length; i++) {
+    var c = line[i];
+    if (quote) {
+      if (c === '\\') { i++; continue; }
+      if (c === quote) quote = null;
+    } else if (c === '"' || c === "'") {
+      quote = c;
+    } else if (c === '#') {
+      return [line.slice(0, i).replace(/\s+$/, ''), line.slice(i)];
+    }
+  }
+  return [line, ''];
+}
+
+function simpleBracketDelta(line) {
+  var quote = null, delta = 0;
+  for (var i = 0; i < line.length; i++) {
+    var c = line[i];
+    if (quote) {
+      if (c === '\\') { i++; continue; }
+      if (c === quote) quote = null;
+    } else if (c === '"' || c === "'") {
+      quote = c;
+    } else if (c === '#') {
+      break;
+    } else if (c === '(' || c === '[' || c === '{') {
+      delta++;
+    } else if (c === ')' || c === ']' || c === '}') {
+      delta--;
+    }
+  }
+  return delta;
+}
+
+function simpleCond(cond) {
+  cond = cond.trim();
+  var m = cond.match(/^([A-Za-z_][\w]*(?:\.[A-Za-z_]\w*|\[[^\]]*\])*)\s+(.+?)\s+nahi\s+hai$/);
+  if (m) return m[1] + ' != ' + m[2];
+  m = cond.match(/^([A-Za-z_][\w]*(?:\.[A-Za-z_]\w*|\[[^\]]*\])*)\s+(.+?)\s+hai$/);
+  if (m && !/^(==|!=|>=|<=|>|<)/.test(m[2])) return m[1] + ' == ' + m[2];
+  if (/\s+hai$/.test(cond) && cond.indexOf(' hai ') === -1) {
+    return cond.replace(/\s+hai$/, '');
+  }
+  return cond;
+}
+
+function simpleStatement(line) {
+  var m = line.match(/^(likho|sab_ko_batao)\s+(.+)$/);
+  if (m && m[2].charAt(0) !== '(') return m[1] + '(' + m[2] + ')';
+  if (/^(likho|sab_ko_batao)$/.test(line)) return line + '()';
+  m = line.match(/^(.+?[^=!<>])=(\s*)poochho\s+(.+)$/);
+  if (m && m[3].charAt(0) !== '(') return m[1] + '=' + m[2] + 'poochho(' + m[3] + ')';
+  return line;
+}
+
+function transformSimple(source) {
+  var hasSimple = /(^|\n)[ \t]*(khatam|dobara)\b/.test(source) ||
+    /(^|\n)[ \t]*(likho|sab_ko_batao)[ \t]+[^(\s]/.test(source) ||
+    /(^|\n)[ \t]*(agar|agar_mood_ho|jabtak|har|kaam|warna|phir_rehne_do|dua_karo|koshish)[ \t]*(\n|$)/.test(source) ||
+    /(^|\n)[ \t]*(agar|agar_mood_ho|jabtak|har|sab_ki_baari|kaam|naya_jugaar)[ \t]+[^\n]*[^:\s][ \t]*(\n|$)/.test(source) &&
+      /(^|\n)[ \t]*khatam\b/.test(source);
+  if (!hasSimple) return source;
+
+  var lines = source.replace(/\r\n?/g, '\n').split('\n');
+  var out = [];
+  var stack = []; // {kind:'simple'|'old', origIndent, bodyIndented}
+  var dobaraCount = 0;
+  var bracketDepth = 0;
+  var inTriple = null;
+  var continuation = false;
+
+  function pad() { return '    '.repeat(stack.length); }
+
+  for (var idx = 0; idx < lines.length; idx++) {
+    var raw = lines[idx];
+    var lineNo = idx + 1;
+    var trimmed = raw.trim();
+    var origIndent = raw.match(/^[ \t]*/)[0].replace(/\t/g, '        ').length;
+
+    if (inTriple) {
+      out.push(raw);
+      if (raw.indexOf(inTriple) !== -1) inTriple = null;
+      continue;
+    }
+    if (bracketDepth > 0 || continuation) {
+      out.push(raw);
+      bracketDepth += simpleBracketDelta(raw);
+      if (bracketDepth < 0) bracketDepth = 0;
+      continuation = /\\\s*$/.test(raw);
+      continue;
+    }
+    if (trimmed === '' || trimmed.charAt(0) === '#') { out.push(''); continue; }
+
+    var triple = trimmed.match(/"""|'''/);
+    if (triple && trimmed.indexOf(triple[0], trimmed.indexOf(triple[0]) + 3) === -1) {
+      inTriple = triple[0];
+      out.push(pad() + trimmed);
+      continue;
+    }
+
+    var parts = simpleSplitComment(trimmed);
+    var code = parts[0];
+    var comment = parts[1] ? '  ' + parts[1] : '';
+    var m;
+
+    // Purana (colon wala) block dedent par band ho jata hai
+    var isHandler = /^(warna|phir_rehne_do|warnagar|warna_dekhte_hain|pakro|nazar_lag_gayi|aakhir|aane_do_abbu_ko)\b/.test(code);
+    if (code !== 'khatam' && !isHandler) {
+      while (stack.length && stack[stack.length - 1].kind === 'old' &&
+             stack[stack.length - 1].bodyIndented &&
+             origIndent <= stack[stack.length - 1].origIndent) {
+        stack.pop();
+      }
+    }
+    if (stack.length && origIndent > stack[stack.length - 1].origIndent) {
+      stack[stack.length - 1].bodyIndented = true;
+    }
+
+    if (code === 'khatam') {
+      if (!stack.length) {
+        throw ghalti('SyntaxGhalti',
+          'khatam yahan nahi aana chahiye tha — pehle agar ya dobara likho', lineNo);
+      }
+      out.push(pad() + 'guzaro');
+      stack.pop();
+      continue;
+    }
+
+    // warna / warnagar / pakro / aakhir — pehla hissa band, naya shuru
+    m = code.match(/^(warna|phir_rehne_do)(:?)$/);
+    if (m) {
+      if (stack.length) stack.pop();
+      out.push(pad() + 'warna:' + comment);
+      stack.push({ kind: m[2] ? 'old' : 'simple', origIndent: origIndent, bodyIndented: false });
+      continue;
+    }
+    m = code.match(/^(warnagar|warna_dekhte_hain)\s+(.+?)(:?)$/);
+    if (m) {
+      if (stack.length) stack.pop();
+      out.push(pad() + 'warnagar ' + simpleCond(m[2]) + ':' + comment);
+      stack.push({ kind: m[3] ? 'old' : 'simple', origIndent: origIndent, bodyIndented: false });
+      continue;
+    }
+    m = code.match(/^(pakro|nazar_lag_gayi)(?:\s+(.+?))?(:?)$/);
+    if (m && (m[3] || m[2] || /^(pakro|nazar_lag_gayi)$/.test(code))) {
+      if (stack.length) stack.pop();
+      out.push(pad() + m[1] + (m[2] ? ' ' + m[2] : '') + ':' + comment);
+      stack.push({ kind: m[3] ? 'old' : 'simple', origIndent: origIndent, bodyIndented: false });
+      continue;
+    }
+    m = code.match(/^(aakhir|aane_do_abbu_ko)(:?)$/);
+    if (m) {
+      if (stack.length) stack.pop();
+      out.push(pad() + m[1] + ':' + comment);
+      stack.push({ kind: m[2] ? 'old' : 'simple', origIndent: origIndent, bodyIndented: false });
+      continue;
+    }
+
+    // dobara 5 dafa ... khatam
+    m = code.match(/^dobara\s+(.+)$/);
+    if (m) {
+      var rest = m[1].replace(/\s+dafa$/, '');
+      var range = rest.match(/^(.+?)\s+se\s+(.+)$/);
+      dobaraCount++;
+      if (range) {
+        out.push(pad() + 'har __dobara' + dobaraCount + ' mein ginti(' +
+          range[1] + ', (' + range[2] + ') + 1):' + comment);
+      } else {
+        out.push(pad() + 'har __dobara' + dobaraCount + ' mein ginti(' + rest + '):' + comment);
+      }
+      stack.push({ kind: 'simple', origIndent: origIndent, bodyIndented: false });
+      continue;
+    }
+
+    // Colon ke baghair walay opener
+    if (!/:$/.test(code)) {
+      m = code.match(/^(agar|agar_mood_ho)\s+(.+)$/);
+      if (m) {
+        out.push(pad() + m[1] + ' ' + simpleCond(m[2]) + ':' + comment);
+        stack.push({ kind: 'simple', origIndent: origIndent, bodyIndented: false });
+        continue;
+      }
+      m = code.match(/^(jabtak|jab_tak_ammi_na_bulayein)\s+(.+)$/);
+      if (m) {
+        out.push(pad() + m[1] + ' ' + simpleCond(m[2]) + ':' + comment);
+        stack.push({ kind: 'simple', origIndent: origIndent, bodyIndented: false });
+        continue;
+      }
+      m = code.match(/^(har|sab_ki_baari)\s+(.+)$/);
+      if (m) {
+        out.push(pad() + m[1] + ' ' + m[2] + ':' + comment);
+        stack.push({ kind: 'simple', origIndent: origIndent, bodyIndented: false });
+        continue;
+      }
+      m = code.match(/^(kaam|naya_jugaar)\s+([A-Za-z_]\w*)(?:\s+(.+))?$/);
+      if (m) {
+        var params = '';
+        if (m[3]) {
+          params = m[3].charAt(0) === '(' ? m[3].replace(/\)\s*$/, '') : m[3];
+        }
+        out.push(pad() + m[1] + ' ' + m[2] + '(' + params + '):' + comment);
+        stack.push({ kind: 'simple', origIndent: origIndent, bodyIndented: false });
+        continue;
+      }
+      m = code.match(/^(jamaat|khandaan)\s+([A-Za-z_]\w*)$/);
+      if (m) {
+        out.push(pad() + m[1] + ' ' + m[2] + ':' + comment);
+        stack.push({ kind: 'simple', origIndent: origIndent, bodyIndented: false });
+        continue;
+      }
+      if (/^(koshish|dua_karo)$/.test(code)) {
+        out.push(pad() + code + ':' + comment);
+        stack.push({ kind: 'simple', origIndent: origIndent, bodyIndented: false });
+        continue;
+      }
+    }
+
+    // Purana colon wala opener
+    if (/:$/.test(code) &&
+        /^(agar|warnagar|warna|jabtak|har|kaam|jamaat|koshish|pakro|aakhir|saath|agar_mood_ho|phir_rehne_do|dua_karo|nazar_lag_gayi|aane_do_abbu_ko|sab_ki_baari|jab_tak_ammi_na_bulayein|naya_jugaar|khandaan)\b/.test(code)) {
+      out.push(pad() + code + comment);
+      stack.push({ kind: 'old', origIndent: origIndent, bodyIndented: false });
+      bracketDepth += simpleBracketDelta(code);
+      continue;
+    }
+
+    // Aam line — likho brackets ke baghair bhi chalega
+    var segments = [], segQuote = null, segStart = 0;
+    for (var si = 0; si < code.length; si++) {
+      var sc = code[si];
+      if (segQuote) {
+        if (sc === '\\') si++;
+        else if (sc === segQuote) segQuote = null;
+      } else if (sc === '"' || sc === "'") segQuote = sc;
+      else if (sc === ';') { segments.push(code.slice(segStart, si)); segStart = si + 1; }
+    }
+    segments.push(code.slice(segStart));
+    var done = segments.map(function (s) { return simpleStatement(s.trim()); }).join('; ');
+    out.push(pad() + done + comment);
+    bracketDepth += simpleBracketDelta(code);
+    if (bracketDepth < 0) bracketDepth = 0;
+    continuation = /\\\s*$/.test(code);
+  }
+
+  for (var i = 0; i < stack.length; i++) {
+    if (stack[i].kind === 'simple') {
+      throw ghalti('SyntaxGhalti',
+        'khatam likhna bhool gaye ho — agar ya dobara ke baad khatam zaroor likho',
+        lines.length);
+    }
+  }
+  return out.join('\n');
+}
+
 function parse(source) {
-  return new Parser(tokenize(source)).parseProgram();
+  return new Parser(tokenize(transformSimple(source))).parseProgram();
 }
 
 /* ============================== Environment (scope) ============================== */
@@ -3960,11 +4232,12 @@ if (isNodeMain()) {
 <script>
 (function () {
   'use strict';
-  var EXAMPLES = [{"title": "01 — Salam! Pehli misaal", "code": "likho(\"Assalam-o-Alaikum, Pakistan!\")\nlikho(\"Ye Mantiq hai — apni zubaan mein coding.\")\n\nhar n mein ginti(1, 6):\n    likho(f\"{n} x {n} = {n * n}\")\n"}, {"title": "02 — Hisaab kitaab (calculator)", "code": "# 02 — Hisaab kitaab (calculator)\n# Chalao: node urdupython.js examples/02_hisaab.upy\n\n\nkaam hisaab(pehla, doosra, amal):\n    \"\"\"Do adadon par amal karo, jawab wapas do.\"\"\"\n    agar amal == \"+\":\n        wapas pehla + doosra\n    warnagar amal == \"-\":\n        wapas pehla - doosra\n    warnagar amal == \"*\":\n        wapas pehla * doosra\n    warnagar amal == \"/\":\n        agar doosra == 0:\n            wapas khaali\n        wapas pehla / doosra\n    warna:\n        wapas khaali\n\n\nlikho(\"🧮 UrduPython Calculator\")\nlikho()\n\nkoshish:\n    pehla = asharia(poochho(\"Pehla adad likho: \"))\n    doosra = asharia(poochho(\"Doosra adad likho: \"))\npakro QeematGhalti:\n    likho(\"Ye adad nahi lagta bro — sirf number likho, masalan 12 ya 3.5\")\n    uthao Ghalti(\"calculator band\")\n\namal = poochho(\"Amal chuno (+  -  *  /): \")\njawab = hisaab(pehla, doosra, amal)\n\nagar jawab hai khaali:\n    likho(\"Ye hisaab nahi ho saka — amal ghalat hai ya sifar se taqseem thi.\")\nwarna:\n    likho(f\"Jawab: {pehla} {amal} {doosra} = {jawab}\")\n"}, {"title": "06 — Fun Mode 😄", "code": "# 06 — Fun Mode 😄\n# Mazay walay keywords, asal walon ke saath chalte hain.\n# Ye khayal @zahidcheema119 bhai ka tha — dil se shukriya!\n\nsab_ko_batao(\"Assalam-o-Alaikum, Mantiq Fun Mode mein khush aamdeed!\")\n\nagar_mood_ho qasam_se:\n    sab_ko_batao(\"Mood hai, coding karte hain!\")\nphir_rehne_do:\n    sab_ko_batao(\"Rehne do, chai piyo.\")\n\ndua_karo:\n    jawab = 10 / 0\nnazar_lag_gayi SifarTaqseemGhalti:\n    sab_ko_batao(\"Nazar lag gayi! Sifar se taqseem nahi hoti.\")\naane_do_abbu_ko:\n    sab_ko_batao(\"Aane do Abbu ko, woh theek kar dein ge.\")\n"}];
+  var EXAMPLES = [{"title": "01 — Salam! Pehli misaal", "code": "likho \"Assalam-o-Alaikum, Pakistan!\"\nlikho \"Ye Mantiq hai — apni zubaan mein coding.\"\n\nnaam = \"Tayyab\"\nagar naam \"Tayyab\" hai\nlikho \"Arre wah, tum to Mantiq banane wale ho!\"\nwarna\nlikho \"Aaj se tum Roman Urdu mein coding seekho ge.\"\nkhatam\n\nn = 1\ndobara 5 dafa\nlikho f\"{n} x {n} = {n * n}\"\nn = n + 1\nkhatam\n"}, {"title": "02 — Hisaab kitaab (calculator)", "code": "# Hisaab kitaab — brackets ke baghair\n\nkaam hisaab pehla, doosra, amal\nagar amal \"+\" hai\nwapas pehla + doosra\nwarnagar amal \"-\" hai\nwapas pehla - doosra\nwarnagar amal \"*\" hai\nwapas pehla * doosra\nwarna\nwapas pehla / doosra\nkhatam\nkhatam\n\nlikho \"🧮 Mantiq Calculator\"\njawab = hisaab(10, 5, \"+\")\nlikho f\"10 + 5 = {jawab}\"\njawab = hisaab(10, 5, \"*\")\nlikho f\"10 x 5 = {jawab}\"\n\numar = 14\nagar umar >= 13\nlikho \"Tum teenager ho.\"\nwarna\nlikho \"Tum abhi chhote ho.\"\nkhatam\n"}, {"title": "06 — Fun Mode 😄", "code": "# Fun Mode 😄\n# Mazay walay keywords, asal walon ke saath chalte hain.\n# Ye khayal @zahidcheema119 bhai ka tha — dil se shukriya!\n\nsab_ko_batao \"Assalam-o-Alaikum, Mantiq Fun Mode mein khush aamdeed!\"\n\nagar_mood_ho qasam_se\nsab_ko_batao \"Mood hai, coding karte hain!\"\nphir_rehne_do\nsab_ko_batao \"Rehne do, chai piyo.\"\nkhatam\n\ndua_karo\njawab = 10 / 0\nnazar_lag_gayi SifarTaqseemGhalti\nsab_ko_batao \"Nazar lag gayi! Sifar se taqseem nahi hoti.\"\naane_do_abbu_ko\nsab_ko_batao \"Aane do Abbu ko, woh theek kar dein ge.\"\nkhatam\n"}];
   var codeEl = document.getElementById('code');
   var linesEl = document.getElementById('lines');
   var outputEl = document.getElementById('output');
   var selectEl = document.getElementById('examples');
+  var statusEl = document.getElementById('status');
   var statusEl = document.getElementById('status');
 
   EXAMPLES.forEach(function (ex, i) {
@@ -4025,7 +4298,7 @@ if (isNodeMain()) {
       var waqt = Math.round(performance.now() - shuru);
       statusEl.textContent = '✅ ho gaya (' + waqt + ' ms)';
       if (outputEl.textContent === '') {
-        outputEl.innerHTML = '<span class="hint">Program chal gaya, lekin kuch chhapa nahi. likho(...) istemaal karo.</span>';
+        outputEl.innerHTML = '<span class="hint">Program chal gaya, lekin kuch chhapa nahi. likho istemaal karo.</span>';
       }
     } catch (e) {
       var msg = e && e.toString ? e.toString() : String(e);
