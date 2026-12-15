@@ -1,0 +1,4049 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mantiq — apni zubaan mein coding | Roman Urdu programming</title>
+<meta name="description" content="Mantiq: Roman Urdu mein coding seekho. Pehle UrduPython, ab Mantiq — matlab logic. Apna interpreter, kuch download nahi karna, browser mein chalao. Muft hai, hamesha muft rahe ga.">
+<style>
+  /* Mantiq ka design jaan boojh kar saada rakha hai — jaise aik talib ilm
+     apni copy par notes likhta hai. Koi chamak damak nahi, bas kaam ki cheez. */
+  :root{
+    --ink:#1c2b21; --muted:#5b6b60; --paper:#f7f4ea; --card:#fffdf6;
+    --green:#14532d; --green2:#1b6b3a; --line:#d8d2bf; --note:#fff3c4;
+    --editor:#17251c; --red:#b3261e;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:Georgia,"Times New Roman",serif;
+    background:var(--paper); color:var(--ink); min-height:100vh;
+    background-image:repeating-linear-gradient(transparent,transparent 31px,rgba(20,83,45,.05) 32px);
+  }
+  header{max-width:1080px; margin:0 auto; padding:30px 16px 6px;}
+  header .badge{
+    display:inline-block; background:var(--note); color:#5c4a00;
+    border:1px solid #e3cf7a; padding:3px 10px; font-size:13px;
+    transform:rotate(-1deg);
+  }
+  header h1{font-size:clamp(38px,7vw,56px); color:var(--green); margin-top:8px;}
+  header h1 .gold{color:var(--ink); text-decoration:underline; text-decoration-style:wavy; text-decoration-color:#c9a227; text-underline-offset:6px;}
+  header p{color:var(--muted); margin-top:9px; font-size:clamp(15px,3.4vw,18px); line-height:1.55; max-width:760px;}
+  header p b{color:var(--ink);}
+  .mera-note{
+    max-width:760px; margin-top:16px; background:var(--note);
+    border:1px solid #e3cf7a; padding:12px 14px; transform:rotate(-.4deg);
+    font-size:15px; line-height:1.6; color:#4a3f14;
+  }
+  .mera-note b{color:#332b08;}
+  main{max-width:1080px; margin:0 auto; padding:10px 14px 34px;}
+  .toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:16px 0 10px;}
+  select, button{font:inherit; font-size:15px; border-radius:6px; cursor:pointer;}
+  select{background:var(--card); color:var(--ink); border:1px solid var(--line); padding:10px 12px; flex:1 1 200px;}
+  button{border:1px solid var(--green); padding:11px 18px; font-weight:bold;}
+  button:active{transform:translateY(1px);}
+  #chalao{background:var(--green); color:#fff; flex:1 1 160px; font-size:17px;}
+  #chalao:hover{background:var(--green2);}
+  .ghost{background:var(--card); color:var(--green); border-color:var(--line); font-weight:normal;}
+  .ghost:hover{border-color:var(--green);}
+  .panes{display:grid; grid-template-columns:1fr; gap:12px;}
+  @media(min-width:820px){ .panes{grid-template-columns:1.25fr 1fr;} }
+  .pane{background:var(--card); border:1px solid var(--line); border-radius:6px; overflow:hidden;}
+  .pane-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 14px; border-bottom:1px dashed var(--line);
+    font-size:13px; color:var(--muted);
+  }
+  .editor-wrap{display:flex; height:420px; background:var(--editor);}
+  #lines{
+    padding:14px 8px 14px 12px; text-align:right; color:#6f8a78;
+    font-family:Consolas,"Courier New",monospace; font-size:14.5px;
+    line-height:1.55; user-select:none; overflow:hidden;
+    border-right:1px solid #2a3d30; min-width:44px;
+  }
+  #code{
+    flex:1; background:transparent; color:#eef6ee; border:none; outline:none;
+    resize:none; padding:14px; tab-size:4;
+    font-family:Consolas,"Courier New",monospace; font-size:14.5px;
+    line-height:1.55; white-space:pre; overflow:auto;
+  }
+  #output{
+    height:420px; overflow:auto; padding:14px; background:#fffef9; color:var(--ink);
+    font-family:Consolas,"Courier New",monospace; font-size:14.5px;
+    line-height:1.55; white-space:pre-wrap; word-break:break-word;
+  }
+  #output .ghalti{color:var(--red);}
+  #output .hint{color:var(--muted);}
+  details{margin-top:14px; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 16px;}
+  summary{cursor:pointer; padding:10px 0; font-weight:bold; color:var(--green);}
+  .cheat{display:grid; grid-template-columns:1fr; gap:14px; padding:6px 0 14px;}
+  @media(min-width:700px){ .cheat{grid-template-columns:1fr 1fr;} }
+  .cheat h3{font-size:15px; color:var(--green); margin-bottom:6px;}
+  .cheat code{
+    display:block; background:var(--editor); border-radius:4px;
+    padding:8px 10px; margin-bottom:8px;
+    font-family:Consolas,monospace; font-size:13px; color:#eef6ee; white-space:pre-wrap;
+  }
+  .cheat p{color:var(--muted); font-size:14px; line-height:1.55;}
+  .cheat p b{color:var(--ink);}
+  footer{max-width:1080px; margin:0 auto; color:var(--muted); font-size:14px; line-height:1.6; padding:6px 16px 30px;}
+  footer b{color:var(--green);}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">Muft hai. Hamesha muft rahe ga. — Tayyab</div>
+  <h1>Man<span class="gold">tiq</span></h1>
+  <p><b>Mantiq matlab logic</b> — apni zubaan mein coding, kuch download kiye baghair.</p>
+  <p>Roman Urdu mein code likho, <b>Chalao</b> dabao. <b>agar = if</b>, <b>kaam = function</b>.</p>
+  <div class="mera-note"><b>Tayyab:</b> intermediate developer, seekhte hue bana raha hoon. Ghalti mile to bata dena.</div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <select id="examples" aria-label="Misaal chuno"></select>
+    <button id="chalao">▶ Chalao</button>
+    <button class="ghost" id="saaf">Output Saaf Karo</button>
+  </div>
+
+  <div class="panes">
+    <section class="pane">
+      <div class="pane-head"><span>CODE — program.upy</span><span>Ctrl + Enter = Chalao</span></div>
+      <div class="editor-wrap">
+        <div id="lines">1</div>
+        <textarea id="code" spellcheck="false" aria-label="Mantiq code"></textarea>
+      </div>
+    </section>
+    <section class="pane">
+      <div class="pane-head"><span>JAWAB (OUTPUT)</span><span id="status"></span></div>
+      <div id="output"><span class="hint">Code likho aur ▶ Chalao dabao — jawab yahan aaye ga.</span></div>
+    </section>
+  </div>
+
+  <details>
+    <summary>📖 Alfaaz ki fehrist (cheat-sheet) — Mantiq mein kya kehte hain?</summary>
+    <div class="cheat">
+      <div>
+        <h3>Shart aur loop</h3>
+        <code>agar umar &gt;= 13:
+    likho("bara")
+warnagar umar &gt;= 5:
+    likho("chhota")
+warna:
+    likho("bacha")
+
+har n mein ginti(1, 6):
+    likho(n)
+
+jabtak sahi:
+    todo</code>
+        <h3>Kaam (function)</h3>
+        <code>kaam murabba(n):
+    wapas n * n</code>
+      </div>
+      <div>
+        <h3>Aam kaam</h3>
+        <p>
+          <b>likho</b> print · <b>poochho</b> input · <b>lambai</b> len ·
+          <b>ginti</b> range · <b>jama</b> sum · <b>tartib</b> sorted ·
+          <b>ulta</b> reversed · <b>ginno</b> enumerate · <b>jodo</b> zip ·
+          <b>qism</b> type · <b>qism_hai</b> isinstance
+        </p>
+        <h3 style="margin-top:12px">Fun Mode 😄</h3>
+        <p>
+          Mazay walay keywords bhi chalte hain, asal walon ke saath:
+          <b>agar_mood_ho</b> = agar · <b>sab_ko_batao</b> = likho ·
+          <b>kal_karenge</b> = guzaro · <b>dua_karo</b> = koshish ·
+          <b>nazar_lag_gayi</b> = pakro · <b>aane_do_abbu_ko</b> = aakhir
+        </p>
+      </div>
+    </div>
+  </details>
+</main>
+
+<footer>
+  Banaya: <b>Tayyab Faraz</b>, Pakistan 🇵🇰 · Mantiq ka apna interpreter hai —
+  browser mein bhi chalta hai, computer par bhi, <b>kuch download kiye baghair</b>.
+</footer>
+
+<script>
+/*
+ * UrduPython — Python jaisi taaqat, apni zubaan mein.
+ * Python download kiye baghair: ye UrduPython ka APNA interpreter hai
+ * (lexer + parser + evaluator, sab shuru se likha hua, zero dependencies).
+ *
+ * Browser mein:  script tag se urdupython.js lagao  phir UrduPython.run(code)
+ * Computer par:  node urdupython.js program.upy
+ *                node urdupython.js            (REPL)
+ *
+ * Banaya: Tayyab Faraz, Pakistan. MIT License.
+ */
+(function (global) {
+'use strict';
+
+/* ============================== Ghaltiyan (errors) ============================== */
+
+class UPGhalti extends Error {
+  constructor(typeName, message, line) {
+    super(message);
+    this.typeName = typeName || 'Ghalti';
+    this.line = line || null;
+  }
+  toString() {
+    var jagah = this.line ? (' — line ' + this.line) : '';
+    return this.typeName + jagah + ': ' + this.message;
+  }
+}
+class WapasSignal { constructor(value) { this.value = value; } }
+class TodoSignal {}
+class JaariSignal {}
+
+function ghalti(typeName, message, line) { return new UPGhalti(typeName, message, line); }
+
+/* ============================== Qeematein (values) ============================== */
+
+// Asharia (float) ko alag pehchanne ke liye wrapper — taake 10/2 = 5.0 chhape, 5 nahi.
+class Asharia {
+  constructor(v) { this.v = v; }
+}
+class Jora { // tuple
+  constructor(items) { this.items = items; }
+}
+class Lughat { // dict — chaabi -> [asalChaabi, qeemat], tartib yaad rehti hai
+  constructor() { this.map = new Map(); }
+}
+class Majmooa { // set
+  constructor() { this.map = new Map(); }
+}
+class Ginti { // range
+  constructor(start, stop, step) { this.start = start; this.stop = stop; this.step = step; }
+  lambai() {
+    if (this.step > 0) return Math.max(0, Math.ceil((this.stop - this.start) / this.step));
+    return Math.max(0, Math.ceil((this.start - this.stop) / (-this.step)));
+  }
+  fehrist() {
+    var out = [];
+    if (this.step > 0) { for (var i = this.start; i < this.stop; i += this.step) out.push(i); }
+    else { for (var j = this.start; j > this.stop; j += this.step) out.push(j); }
+    return out;
+  }
+}
+class UPType {
+  constructor(name, check, convert) { this.name = name; this.check = check; this.convert = convert; }
+}
+class UPFunction {
+  constructor(name, params, body, closure, line) {
+    this.name = name; this.params = params; this.body = body;
+    this.closure = closure; this.line = line; this.definingClass = null;
+  }
+}
+class UPBuiltin {
+  constructor(name, fn) { this.name = name; this.fn = fn; }
+}
+class BoundMethod {
+  constructor(instance, func) { this.instance = instance; this.func = func; }
+}
+class UPClass {
+  constructor(name, parent) {
+    this.name = name; this.parent = parent || null;
+    this.methods = new Map(); this.attrs = new Map();
+  }
+  dhoondoMethod(name) {
+    var c = this;
+    while (c) {
+      if (c.methods.has(name)) return { func: c.methods.get(name), cls: c };
+      c = c.parent;
+    }
+    return null;
+  }
+  dhoondoAttr(name) {
+    var c = this;
+    while (c) {
+      if (c.attrs.has(name)) return c.attrs.get(name);
+      c = c.parent;
+    }
+    return undefined;
+  }
+}
+class UPInstance {
+  constructor(cls) { this.cls = cls; this.attrs = new Map(); }
+}
+class UPModule {
+  constructor(name) { this.name = name; this.attrs = new Map(); }
+}
+class SuperProxy {
+  constructor(parentClass, instance) { this.parentClass = parentClass; this.instance = instance; }
+}
+class UPFile {
+  constructor(path, mode, fs) {
+    this.path = path; this.mode = mode; this.fs = fs;
+    this.band = false; this.buffer = ''; this.pos = 0;
+    if (mode === 'r') { this.buffer = fs.readFileSync(path, 'utf8'); }
+    else if (mode === 'w') { fs.writeFileSync(path, ''); }
+    else if (mode === 'a') { if (!fs.existsSync(path)) fs.writeFileSync(path, ''); }
+  }
+}
+class UPGhaltiValue { // uthao/pakro mein ghoomti hui ghalti ki qeemat
+  constructor(typeName, message, line) {
+    this.typeName = typeName; this.message = message; this.line = line || null;
+  }
+}
+
+var KHAALI = null;
+
+function isAdad(v) { return typeof v === 'number' && Number.isInteger(v); }
+function isAsharia(v) { return v instanceof Asharia; }
+function isNumber(v) { return typeof v === 'number' || v instanceof Asharia || typeof v === 'boolean'; }
+function numVal(v) {
+  if (v instanceof Asharia) return v.v;
+  if (typeof v === 'boolean') return v ? 1 : 0;
+  return v;
+}
+function isFloaty(v) { return v instanceof Asharia; }
+function wrapNum(n, floaty) {
+  if (floaty) return new Asharia(n);
+  return n;
+}
+
+function sachHai(v) { // Python wali truthiness
+  if (v === null || v === undefined) return false;
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'number') return v !== 0;
+  if (v instanceof Asharia) return v.v !== 0;
+  if (typeof v === 'string') return v.length > 0;
+  if (Array.isArray(v)) return v.length > 0;
+  if (v instanceof Jora) return v.items.length > 0;
+  if (v instanceof Lughat || v instanceof Majmooa) return v.map.size > 0;
+  if (v instanceof Ginti) return v.lambai() > 0;
+  return true;
+}
+
+function qismKaNaam(v) {
+  if (v === null || v === undefined) return 'khaali';
+  if (typeof v === 'boolean') return 'sach_jhoot';
+  if (typeof v === 'number') return 'adad';
+  if (v instanceof Asharia) return 'asharia';
+  if (typeof v === 'string') return 'jumla';
+  if (Array.isArray(v)) return 'fehrist';
+  if (v instanceof Jora) return 'jora';
+  if (v instanceof Lughat) return 'lughat';
+  if (v instanceof Majmooa) return 'majmooa';
+  if (v instanceof Ginti) return 'ginti';
+  if (v instanceof UPFunction || v instanceof UPBuiltin || v instanceof BoundMethod) return 'kaam';
+  if (v instanceof UPClass) return 'jamaat';
+  if (v instanceof UPType) return 'qism';
+  if (v instanceof UPModule) return 'module';
+  if (v instanceof UPInstance) return v.cls.name;
+  if (v instanceof UPGhaltiValue) return v.typeName;
+  if (v instanceof UPFile) return 'file';
+  return 'cheez';
+}
+
+/* Chaabi (dict/set key) ko string mein badlo taake Map mein rakhi ja sake */
+function chaabiCode(v, line) {
+  if (v === null) return 'khaali:';
+  if (typeof v === 'boolean') return 'sach:' + v;
+  if (typeof v === 'number' || v instanceof Asharia) return 'adad:' + numVal(v);
+  if (typeof v === 'string') return 'jumla:' + v;
+  if (v instanceof Jora) return 'jora:(' + v.items.map(function (x) { return chaabiCode(x, line); }).join(',') + ')';
+  throw ghalti('QismGhalti', "'" + qismKaNaam(v) + "' ko chaabi nahi bana sakte", line);
+}
+
+/* ============================== Chhapna (str / repr) ============================== */
+
+function ashariaShakal(n) {
+  if (Number.isNaN(n)) return 'nan';
+  if (n === Infinity) return 'inf';
+  if (n === -Infinity) return '-inf';
+  if (Number.isInteger(n) && Math.abs(n) < 1e16) return n.toFixed(1);
+  return String(n);
+}
+
+function jumlaBanao(v, interp, line) { // str()
+  if (v === null || v === undefined) return 'khaali';
+  if (typeof v === 'boolean') return v ? 'sahi' : 'ghalat';
+  if (typeof v === 'number') return String(v);
+  if (v instanceof Asharia) return ashariaShakal(v.v);
+  if (typeof v === 'string') return v;
+  if (v instanceof UPClass) return v.name;
+  if (v instanceof UPType) return v.name;
+  if (v instanceof UPInstance && interp) {
+    var m = v.cls.dhoondoMethod('jumla_shakal');
+    if (m) {
+      var r = interp.callValue(new BoundMethod(v, m.func), [], {}, line);
+      if (typeof r !== 'string') throw ghalti('QismGhalti', 'jumla_shakal ko jumla wapas karna chahiye', line);
+      return r;
+    }
+    return '<' + v.cls.name + ' object>';
+  }
+  return shakalBanao(v, interp, line);
+}
+
+function shakalBanao(v, interp, line) { // repr()
+  if (typeof v === 'string') {
+    return "'" + v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+      .replace(/\n/g, '\\n').replace(/\t/g, '\\t').replace(/\r/g, '\\r') + "'";
+  }
+  if (Array.isArray(v)) {
+    return '[' + v.map(function (x) { return shakalBanao(x, interp, line); }).join(', ') + ']';
+  }
+  if (v instanceof Jora) {
+    if (v.items.length === 0) return '()';
+    if (v.items.length === 1) return '(' + shakalBanao(v.items[0], interp, line) + ',)';
+    return '(' + v.items.map(function (x) { return shakalBanao(x, interp, line); }).join(', ') + ')';
+  }
+  if (v instanceof Lughat) {
+    var parts = [];
+    v.map.forEach(function (pair) {
+      parts.push(shakalBanao(pair[0], interp, line) + ': ' + shakalBanao(pair[1], interp, line));
+    });
+    return '{' + parts.join(', ') + '}';
+  }
+  if (v instanceof Majmooa) {
+    if (v.map.size === 0) return 'majmooa()';
+    var sp = [];
+    v.map.forEach(function (val) { sp.push(shakalBanao(val, interp, line)); });
+    return '{' + sp.join(', ') + '}';
+  }
+  if (v instanceof Ginti) {
+    return 'ginti(' + v.start + ', ' + v.stop + (v.step !== 1 ? ', ' + v.step : '') + ')';
+  }
+  if (v instanceof UPFunction) return '<kaam ' + v.name + '>';
+  if (v instanceof UPBuiltin) return '<kaam ' + v.name + '>';
+  if (v instanceof BoundMethod) return '<kaam ' + v.func.name + '>';
+  if (v instanceof UPClass) return "<jamaat '" + v.name + "'>";
+  if (v instanceof UPType) return v.name;
+  if (v instanceof UPModule) return "<module '" + v.name + "'>";
+  if (v instanceof UPGhaltiValue) return v.typeName + '(' + shakalBanao(v.message) + ')';
+  if (v instanceof UPFile) return "<file '" + v.path + "'>";
+  return jumlaBanao(v, interp, line);
+}
+
+/* ============================== Barabari / muqabla ============================== */
+
+function barabar(a, b, interp, line) {
+  if (a === null || b === null) return a === b;
+  if (isNumber(a) && isNumber(b)) return numVal(a) === numVal(b);
+  if (typeof a === 'string' || typeof b === 'string') return a === b;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every(function (x, i) { return barabar(x, b[i], interp, line); });
+  }
+  if (a instanceof Jora && b instanceof Jora) {
+    return a.items.length === b.items.length &&
+      a.items.every(function (x, i) { return barabar(x, b.items[i], interp, line); });
+  }
+  if (a instanceof Lughat && b instanceof Lughat) {
+    if (a.map.size !== b.map.size) return false;
+    var ok = true;
+    a.map.forEach(function (pair, code) {
+      if (!b.map.has(code) || !barabar(pair[1], b.map.get(code)[1], interp, line)) ok = false;
+    });
+    return ok;
+  }
+  if (a instanceof Majmooa && b instanceof Majmooa) {
+    if (a.map.size !== b.map.size) return false;
+    var ok2 = true;
+    a.map.forEach(function (val, code) { if (!b.map.has(code)) ok2 = false; });
+    return ok2;
+  }
+  return a === b;
+}
+
+function muqabla(a, b, line) { // -1, 0, 1
+  if (isNumber(a) && isNumber(b)) {
+    var x = numVal(a), y = numVal(b);
+    return x < y ? -1 : (x > y ? 1 : 0);
+  }
+  if (typeof a === 'string' && typeof b === 'string') {
+    return a < b ? -1 : (a > b ? 1 : 0);
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    var n = Math.min(a.length, b.length);
+    for (var i = 0; i < n; i++) {
+      if (!barabar(a[i], b[i])) return muqabla(a[i], b[i], line);
+    }
+    return a.length < b.length ? -1 : (a.length > b.length ? 1 : 0);
+  }
+  if (a instanceof Jora && b instanceof Jora) return muqabla(a.items, b.items, line);
+  throw ghalti('QismGhalti',
+    "'" + qismKaNaam(a) + "' aur '" + qismKaNaam(b) + "' ka muqabla nahi ho sakta", line);
+}
+
+/* Kisi cheez ko fehrist (array) mein badlo — loop/comprehension ke liye */
+function fehristMein(v, interp, line) {
+  if (Array.isArray(v)) return v.slice();
+  if (typeof v === 'string') return Array.from(v);
+  if (v instanceof Jora) return v.items.slice();
+  if (v instanceof Ginti) return v.fehrist();
+  if (v instanceof Lughat) {
+    var keys = [];
+    v.map.forEach(function (pair) { keys.push(pair[0]); });
+    return keys;
+  }
+  if (v instanceof Majmooa) {
+    var vals = [];
+    v.map.forEach(function (val) { vals.push(val); });
+    return vals;
+  }
+  if (v instanceof UPFile) {
+    if (v.mode !== 'r') throw ghalti('Ghalti', 'ye file parhne ke liye nahi khuli', line);
+    var rest = v.buffer.slice(v.pos);
+    v.pos = v.buffer.length;
+    if (rest === '') return [];
+    var lines = rest.split('\n');
+    if (lines[lines.length - 1] === '') lines.pop();
+    return lines.map(function (l) { return l + '\n'; });
+  }
+  throw ghalti('QismGhalti', "'" + qismKaNaam(v) + "' par loop nahi chal sakta", line);
+}
+
+function lambaiOf(v, line) {
+  if (typeof v === 'string') return Array.from(v).length;
+  if (Array.isArray(v)) return v.length;
+  if (v instanceof Jora) return v.items.length;
+  if (v instanceof Lughat || v instanceof Majmooa) return v.map.size;
+  if (v instanceof Ginti) return v.lambai();
+  throw ghalti('QismGhalti', "'" + qismKaNaam(v) + "' ki lambai nahi hoti", line);
+}
+
+/* ============================== Lexer ============================== */
+
+var KEYWORDS = new Set([
+  'agar', 'warnagar', 'warna', 'jabtak', 'har', 'mein', 'kaam', 'wapas',
+  'jamaat', 'koshish', 'pakro', 'aakhir', 'uthao', 'todo', 'jaari',
+  'guzaro', 'lao', 'se', 'jaise', 'sahi', 'ghalat', 'khaali', 'aur',
+  'ya', 'nahi', 'hai', 'chhota_kaam', 'duniya', 'saath', 'mitao',
+  'dawa_karo'
+]);
+
+/* Fun Mode — @zahidcheema119 ke mazay walay keywords (14 Dec 2026).
+   Ye asal keywords ke saath chalte hain; andar wohi asal lafz ban jate hain. */
+var FUN_ALIASES = {
+  'agar_mood_ho': 'agar', 'warna_dekhte_hain': 'warnagar',
+  'phir_rehne_do': 'warna', 'sab_ki_baari': 'har',
+  'jab_tak_ammi_na_bulayein': 'jabtak', 'naya_jugaar': 'kaam',
+  'wapas_karo_udhaar': 'wapas', 'khandaan': 'jamaat', 'apun': 'khud',
+  'qasam_se': 'sahi', 'jhoot_mat_bolo': 'ghalat',
+  'kuch_nahi_mila_bas_chai_piyo': 'khaali', 'sath_mein': 'aur',
+  'ya_phir': 'ya', 'bilkul_nahi': 'nahi', 'bas_karo_yaar': 'todo',
+  'chalo_koi_baat_nahi': 'jaari', 'kal_karenge': 'guzaro',
+  'dua_karo': 'koshish', 'nazar_lag_gayi': 'pakro',
+  'aane_do_abbu_ko': 'aakhir', 'chacha_se_mangwao': 'lao',
+  'sab_ko_batao': 'likho', 'beizzati_karo': 'mitao',
+  'chota_sa_kaam': 'chhota_kaam', 'main_ne_kaha_tha_na': 'dawa_karo',
+  'hungama_karo': 'uthao'
+};
+
+var ENGLISH_SUGGESTIONS = {
+  'print': 'likho', 'input': 'poochho', 'if': 'agar', 'elif': 'warnagar',
+  'else': 'warna', 'while': 'jabtak', 'for': 'har ... mein', 'def': 'kaam',
+  'return': 'wapas', 'class': 'jamaat', 'try': 'koshish', 'except': 'pakro',
+  'finally': 'aakhir', 'raise': 'uthao', 'break': 'todo', 'continue': 'jaari',
+  'pass': 'guzaro', 'import': 'lao', 'from': 'se', 'as': 'jaise',
+  'True': 'sahi', 'False': 'ghalat', 'None': 'khaali', 'and': 'aur',
+  'or': 'ya', 'not': 'nahi', 'is': 'hai', 'in': 'mein', 'lambda': 'chhota_kaam',
+  'global': 'duniya', 'with': 'saath', 'del': 'mitao', 'assert': 'dawa_karo',
+  'len': 'lambai', 'range': 'ginti', 'str': 'jumla', 'int': 'adad',
+  'float': 'asharia', 'list': 'fehrist', 'dict': 'lughat', 'set': 'majmooa',
+  'tuple': 'jora', 'self': 'khud', 'super': 'walid'
+};
+
+function tokenize(source) {
+  var tokens = [];
+  var lines = source.replace(/\r\n?/g, '\n').split('\n');
+  var indentStack = [0];
+  var bracketDepth = 0;
+  var i, lineNo;
+
+  function push(type, value, line) { tokens.push({ type: type, value: value, line: line }); }
+
+  // Poora source aik saath scan karo taake triple-string aur bracket
+  // ke andar wali lines theek sambhali ja saken.
+  var src = source.replace(/\r\n?/g, '\n');
+  var pos = 0, line = 1;
+  var atLineStart = true;   // physical line ki shuruaat (indentation check)
+  var lineHasTokens = false;
+
+  function peekChar(off) { return src[pos + (off || 0)] || ''; }
+
+  while (pos < src.length) {
+    var ch = src[pos];
+
+    if (atLineStart && bracketDepth === 0 && !lineHasTokens) {
+      // Indentation ginno
+      var indent = 0, p = pos;
+      while (p < src.length && (src[p] === ' ' || src[p] === '\t')) {
+        indent += (src[p] === '\t' ? 8 - (indent % 8) : 1);
+        p++;
+      }
+      var rest = src.slice(p);
+      if (rest === '' || rest[0] === '\n' || rest[0] === '#') {
+        // Khaali ya comment wali line — indentation par asar nahi
+        pos = p;
+        while (pos < src.length && src[pos] !== '\n') pos++;
+        if (pos < src.length) { pos++; line++; }
+        atLineStart = true;
+        lineHasTokens = false;
+        continue;
+      }
+      var current = indentStack[indentStack.length - 1];
+      if (indent > current) {
+        indentStack.push(indent);
+        push('INDENT', indent, line);
+      } else if (indent < current) {
+        while (indentStack.length > 1 && indentStack[indentStack.length - 1] > indent) {
+          indentStack.pop();
+          push('DEDENT', null, line);
+        }
+        if (indentStack[indentStack.length - 1] !== indent) {
+          throw ghalti('SyntaxGhalti', 'indentation (jagah) theek nahi hai — block ki lines aik jitni andar rakho', line);
+        }
+      }
+      pos = p;
+      atLineStart = false;
+      lineHasTokens = false;
+      continue;
+    }
+
+    if (ch === '\n') {
+      pos++; line++;
+      if (bracketDepth === 0 && lineHasTokens) push('NEWLINE', null, line - 1);
+      atLineStart = true;
+      lineHasTokens = false;
+      continue;
+    }
+    if (ch === ' ' || ch === '\t' || ch === '\f') { pos++; continue; }
+    if (ch === '#') {
+      while (pos < src.length && src[pos] !== '\n') pos++;
+      continue;
+    }
+    if (ch === '\\' && src[pos + 1] === '\n') { pos += 2; line++; continue; }
+
+    lineHasTokens = true;
+
+    // Naam (identifier) — ya f-string
+    if (/[A-Za-z_\u0080-\uFFFF]/.test(ch)) {
+      var start = pos;
+      while (pos < src.length && /[A-Za-z0-9_\u0080-\uFFFF]/.test(src[pos])) pos++;
+      var word = src.slice(start, pos);
+      if ((word === 'f' || word === 'F') && (peekChar() === '"' || peekChar() === "'")) {
+        push('STRING', readString(true, line), line);
+        continue;
+      }
+      if ((word === 'r' || word === 'R') && (peekChar() === '"' || peekChar() === "'")) {
+        push('STRING', readString(false, line, true), line);
+        continue;
+      }
+      push('NAME', FUN_ALIASES[word] || word, line);
+      continue;
+    }
+
+    // Adad (number)
+    if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(peekChar(1)))) {
+      var numStart = pos, isFloat = false;
+      if (ch === '0' && (peekChar(1) === 'x' || peekChar(1) === 'X')) {
+        pos += 2;
+        while (pos < src.length && /[0-9a-fA-F_]/.test(src[pos])) pos++;
+        push('NUMBER', parseInt(src.slice(numStart + 2, pos).replace(/_/g, ''), 16), line);
+        continue;
+      }
+      if (ch === '0' && (peekChar(1) === 'b' || peekChar(1) === 'B')) {
+        pos += 2;
+        while (pos < src.length && /[01_]/.test(src[pos])) pos++;
+        push('NUMBER', parseInt(src.slice(numStart + 2, pos).replace(/_/g, ''), 2), line);
+        continue;
+      }
+      while (pos < src.length && /[0-9_]/.test(src[pos])) pos++;
+      if (src[pos] === '.' && src[pos + 1] !== '.') {
+        isFloat = true; pos++;
+        while (pos < src.length && /[0-9_]/.test(src[pos])) pos++;
+      }
+      if (src[pos] === 'e' || src[pos] === 'E') {
+        var q = pos + 1;
+        if (src[q] === '+' || src[q] === '-') q++;
+        if (/[0-9]/.test(src[q] || '')) {
+          isFloat = true; pos = q;
+          while (pos < src.length && /[0-9_]/.test(src[pos])) pos++;
+        }
+      }
+      var numText = src.slice(numStart, pos).replace(/_/g, '');
+      push('NUMBER', isFloat ? new Asharia(parseFloat(numText)) : parseInt(numText, 10), line);
+      continue;
+    }
+
+    // Jumla (string)
+    if (ch === '"' || ch === "'") {
+      push('STRING', readString(false, line), line);
+      continue;
+    }
+
+    // Operators / nishan
+    var three = src.slice(pos, pos + 3);
+    var two = src.slice(pos, pos + 2);
+    if (three === '**=' || three === '//=') { push('OP', three, line); pos += 3; continue; }
+    if (['**', '//', '==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '%=',
+         '<<', '>>', ':='].indexOf(two) !== -1) {
+      push('OP', two, line); pos += 2; continue;
+    }
+    if ('+-*/%<>=()[]{},:;.|&^~@'.indexOf(ch) !== -1) {
+      if (ch === '(' || ch === '[' || ch === '{') bracketDepth++;
+      if (ch === ')' || ch === ']' || ch === '}') {
+        bracketDepth--;
+        if (bracketDepth < 0) throw ghalti('SyntaxGhalti', "'" + ch + "' zyada hai — bracket band karne ki jagah theek karo", line);
+      }
+      push('OP', ch, line); pos++;
+      continue;
+    }
+
+    throw ghalti('SyntaxGhalti', "ye nishan samajh nahi aaya: '" + ch + "'", line);
+  }
+
+  if (lineHasTokens && bracketDepth === 0) push('NEWLINE', null, line);
+  while (indentStack.length > 1) { indentStack.pop(); push('DEDENT', null, line); }
+  push('EOF', null, line);
+  return tokens;
+
+  function readString(isF, startLine, isRaw) {
+    var quote = src[pos];
+    var triple = src.slice(pos, pos + 3) === quote.repeat(3);
+    pos += triple ? 3 : 1;
+    var parts = [];       // f-string ke hisse: {text} ya {expr, spec}
+    var buf = '';
+    while (pos < src.length) {
+      var c = src[pos];
+      if (triple) {
+        if (src.slice(pos, pos + 3) === quote.repeat(3)) { pos += 3; return finish(); }
+      } else {
+        if (c === quote) { pos++; return finish(); }
+        if (c === '\n') throw ghalti('SyntaxGhalti', 'jumla (string) band nahi hua — quote lagana bhool gaye?', startLine);
+      }
+      if (c === '\n') { line++; buf += c; pos++; continue; }
+      if (isF && c === '{') {
+        if (src[pos + 1] === '{') { buf += '{'; pos += 2; continue; }
+        if (buf) { parts.push({ text: buf }); buf = ''; }
+        pos++;
+        var depth = 1, exprSrc = '', spec = null;
+        while (pos < src.length && depth > 0) {
+          var e = src[pos];
+          if (e === '"' || e === "'") {
+            // andar wala jumla poora lo
+            var q2 = e; exprSrc += e; pos++;
+            while (pos < src.length && src[pos] !== q2) {
+              if (src[pos] === '\\') { exprSrc += src[pos] + (src[pos + 1] || ''); pos += 2; }
+              else { exprSrc += src[pos]; pos++; }
+            }
+            if (pos < src.length) { exprSrc += src[pos]; pos++; }
+            continue;
+          }
+          if (e === '{' || e === '[' || e === '(') depth++;
+          if (e === '}' || e === ']' || e === ')') {
+            depth--;
+            if (depth === 0) { pos++; break; }
+          }
+          if (e === ':' && depth === 1 && spec === null) {
+            spec = ''; pos++;
+            while (pos < src.length && src[pos] !== '}') { spec += src[pos]; pos++; }
+            if (pos < src.length) pos++;
+            depth = 0;
+            break;
+          }
+          if (e === '\n') line++;
+          exprSrc += e; pos++;
+        }
+        if (depth > 0) throw ghalti('SyntaxGhalti', 'f-string mein } band nahi hua', startLine);
+        parts.push({ expr: exprSrc.trim(), spec: spec });
+        continue;
+      }
+      if (isF && c === '}') {
+        if (src[pos + 1] === '}') { buf += '}'; pos += 2; continue; }
+        throw ghalti('SyntaxGhalti', "f-string mein akela '}' hai — '{{' ya '}}' likho", startLine);
+      }
+      if (c === '\\' && !isRaw) {
+        var esc = src[pos + 1];
+        var map = { n: '\n', t: '\t', r: '\r', '\\': '\\', "'": "'", '"': '"', '0': '\0', a: '\x07', b: '\b', f: '\f', v: '\v' };
+        if (esc === '\n') { pos += 2; line++; continue; }
+        if (esc === 'u' && /^[0-9a-fA-F]{4}$/.test(src.slice(pos + 2, pos + 6))) {
+          buf += String.fromCharCode(parseInt(src.slice(pos + 2, pos + 6), 16));
+          pos += 6; continue;
+        }
+        if (esc in map) { buf += map[esc]; pos += 2; continue; }
+        buf += '\\' + (esc || ''); pos += 2; continue;
+      }
+      buf += c; pos++;
+    }
+    throw ghalti('SyntaxGhalti', 'jumla (string) band nahi hua', startLine);
+
+    function finish() {
+      if (!isF) return { value: buf };
+      if (buf) parts.push({ text: buf });
+      return { fparts: parts };
+    }
+  }
+}
+
+/* ============================== Parser ============================== */
+
+function Parser(tokens) {
+  this.tokens = tokens;
+  this.i = 0;
+}
+Parser.prototype.peek = function (off) {
+  return this.tokens[Math.min(this.i + (off || 0), this.tokens.length - 1)];
+};
+Parser.prototype.next = function () { return this.tokens[this.i++]; };
+Parser.prototype.isOp = function (v, off) {
+  var t = this.peek(off); return t.type === 'OP' && t.value === v;
+};
+Parser.prototype.isName = function (v, off) {
+  var t = this.peek(off); return t.type === 'NAME' && t.value === v;
+};
+Parser.prototype.expectOp = function (v) {
+  var t = this.next();
+  if (t.type !== 'OP' || t.value !== v) {
+    throw ghalti('SyntaxGhalti', "'" + v + "' ki umeed thi, '" + this.describe(t) + "' mila", t.line);
+  }
+  return t;
+};
+Parser.prototype.expectName = function (v) {
+  var t = this.next();
+  if (t.type !== 'NAME' || t.value !== v) {
+    throw ghalti('SyntaxGhalti', "'" + v + "' ki umeed thi, '" + this.describe(t) + "' mila", t.line);
+  }
+  return t;
+};
+Parser.prototype.describe = function (t) {
+  if (t.type === 'EOF') return 'file ka aakhir';
+  if (t.type === 'NEWLINE') return 'line ka aakhir';
+  if (t.type === 'INDENT') return 'zyada jagah (indent)';
+  if (t.type === 'DEDENT') return 'kam jagah (dedent)';
+  if (t.type === 'STRING') return 'jumla';
+  return String(t.value);
+};
+
+Parser.prototype.parseProgram = function () {
+  var body = [];
+  while (this.peek().type !== 'EOF') {
+    if (this.peek().type === 'NEWLINE') { this.next(); continue; }
+    body.push.apply(body, this.parseStatement());
+  }
+  return body;
+};
+
+/* Aik statement — simple statements ki fehrist wapas kar sakta hai (;) */
+Parser.prototype.parseStatement = function () {
+  var t = this.peek();
+  if (t.type === 'NAME') {
+    switch (t.value) {
+      case 'agar': return [this.parseAgar()];
+      case 'jabtak': return [this.parseJabtak()];
+      case 'har': return [this.parseHar()];
+      case 'kaam': return [this.parseKaam()];
+      case 'jamaat': return [this.parseJamaat()];
+      case 'koshish': return [this.parseKoshish()];
+      case 'saath': return [this.parseSaath()];
+    }
+  }
+  var stmts = [this.parseSimple()];
+  while (this.isOp(';')) {
+    this.next();
+    if (this.peek().type === 'NEWLINE' || this.peek().type === 'EOF' ||
+        this.peek().type === 'DEDENT') break;
+    stmts.push(this.parseSimple());
+  }
+  this.endOfLine();
+  return stmts;
+};
+
+Parser.prototype.endOfLine = function () {
+  var t = this.peek();
+  if (t.type === 'NEWLINE') { this.next(); return; }
+  if (t.type === 'EOF' || t.type === 'DEDENT') return;
+  throw ghalti('SyntaxGhalti', "yahan '" + this.describe(t) + "' nahi aana chahiye tha", t.line);
+};
+
+/* Colon ke baad wala block: ya usi line par, ya agli lines par indent ke saath */
+Parser.prototype.parseBlock = function () {
+  this.expectOp(':');
+  if (this.peek().type === 'NEWLINE') {
+    this.next();
+    var t = this.next();
+    if (t.type !== 'INDENT') {
+      throw ghalti('SyntaxGhalti', 'block ke andar wali lines ko jagah (indent) de kar likho', t.line);
+    }
+    var body = [];
+    while (this.peek().type !== 'DEDENT' && this.peek().type !== 'EOF') {
+      if (this.peek().type === 'NEWLINE') { this.next(); continue; }
+      body.push.apply(body, this.parseStatement());
+    }
+    if (this.peek().type === 'DEDENT') this.next();
+    if (body.length === 0) body.push({ t: 'guzaro', line: t.line });
+    return body;
+  }
+  var stmts = [this.parseSimple()];
+  while (this.isOp(';')) {
+    this.next();
+    if (this.peek().type === 'NEWLINE' || this.peek().type === 'EOF') break;
+    stmts.push(this.parseSimple());
+  }
+  this.endOfLine();
+  return stmts;
+};
+
+Parser.prototype.parseAgar = function () {
+  var start = this.next();
+  var branches = [];
+  var cond = this.parseExpression();
+  branches.push({ cond: cond, body: this.parseBlock() });
+  var warnaBody = null;
+  while (this.isName('warnagar')) {
+    this.next();
+    var c = this.parseExpression();
+    branches.push({ cond: c, body: this.parseBlock() });
+  }
+  if (this.isName('warna')) {
+    this.next();
+    warnaBody = this.parseBlock();
+  }
+  return { t: 'agar', branches: branches, warna: warnaBody, line: start.line };
+};
+
+Parser.prototype.parseJabtak = function () {
+  var start = this.next();
+  var cond = this.parseExpression();
+  var body = this.parseBlock();
+  var warnaBody = null;
+  if (this.isName('warna')) { this.next(); warnaBody = this.parseBlock(); }
+  return { t: 'jabtak', cond: cond, body: body, warna: warnaBody, line: start.line };
+};
+
+Parser.prototype.parseHar = function () {
+  var start = this.next();
+  var target = this.parseTargetList();
+  this.expectName('mein');
+  var iter = this.parseExpression();
+  var body = this.parseBlock();
+  var warnaBody = null;
+  if (this.isName('warna')) { this.next(); warnaBody = this.parseBlock(); }
+  return { t: 'har', target: target, iter: iter, body: body, warna: warnaBody, line: start.line };
+};
+
+Parser.prototype.parseParams = function (inParens) {
+  var params = [], star = null, kwargs = null, seenDefault = false, kwOnly = false;
+  while (true) {
+    if (inParens && this.isOp(')')) break;
+    if (!inParens && this.isOp(':')) break;
+    if (this.isOp('**')) {
+      this.next();
+      var kt = this.next();
+      if (kt.type !== 'NAME' || KEYWORDS.has(kt.value)) {
+        throw ghalti('SyntaxGhalti', '** ke baad naam likho', kt.line);
+      }
+      kwargs = kt.value;
+    } else if (this.isOp('*')) {
+      this.next();
+      if (this.peek().type === 'NAME' && !KEYWORDS.has(this.peek().value)) {
+        star = this.next().value;
+      } else {
+        kwOnly = true;
+      }
+    } else if (this.isOp('/')) {
+      this.next();
+    } else {
+      var nt = this.next();
+      if (nt.type !== 'NAME' || KEYWORDS.has(nt.value)) {
+        throw ghalti('SyntaxGhalti', "parameter ka naam theek nahi: '" + this.describe(nt) + "'", nt.line);
+      }
+      var def = null;
+      if (this.isOp('=')) { this.next(); def = this.parseExpression(); seenDefault = true; }
+      else if (seenDefault && !kwOnly && !star) {
+        throw ghalti('SyntaxGhalti', 'default wale parameter ke baad bina default wala nahi aa sakta', nt.line);
+      }
+      params.push({ name: nt.value, def: def, kwOnly: kwOnly || !!star });
+    }
+    if (this.isOp(',')) {
+      this.next();
+      if (inParens && this.isOp(')')) break;
+      if (!inParens && this.isOp(':')) break;
+      continue;
+    }
+    break;
+  }
+  return { params: params, star: star, kwargs: kwargs };
+};
+
+Parser.prototype.parseKaam = function () {
+  var start = this.next();
+  var nt = this.next();
+  if (nt.type !== 'NAME' || KEYWORDS.has(nt.value)) {
+    throw ghalti('SyntaxGhalti', 'kaam ke baad function ka naam likho', nt.line);
+  }
+  this.expectOp('(');
+  var ps = this.parseParams(true);
+  this.expectOp(')');
+  var body = this.parseBlock();
+  return { t: 'kaam', name: nt.value, params: ps, body: body, line: start.line };
+};
+
+Parser.prototype.parseJamaat = function () {
+  var start = this.next();
+  var nt = this.next();
+  if (nt.type !== 'NAME' || KEYWORDS.has(nt.value)) {
+    throw ghalti('SyntaxGhalti', 'jamaat ke baad class ka naam likho', nt.line);
+  }
+  var parent = null;
+  if (this.isOp('(')) {
+    this.next();
+    if (!this.isOp(')')) parent = this.parseExpression();
+    this.expectOp(')');
+  }
+  var body = this.parseBlock();
+  return { t: 'jamaat', name: nt.value, parent: parent, body: body, line: start.line };
+};
+
+Parser.prototype.parseKoshish = function () {
+  var start = this.next();
+  var body = this.parseBlock();
+  var handlers = [];
+  while (this.isName('pakro')) {
+    var ht = this.next();
+    var typeExpr = null, asName = null;
+    if (!this.isOp(':')) {
+      typeExpr = this.parseExpression();
+      if (this.isName('jaise')) {
+        this.next();
+        var at = this.next();
+        if (at.type !== 'NAME' || KEYWORDS.has(at.value)) {
+          throw ghalti('SyntaxGhalti', 'jaise ke baad naam likho', at.line);
+        }
+        asName = at.value;
+      }
+    }
+    handlers.push({ typeExpr: typeExpr, asName: asName, body: this.parseBlock(), line: ht.line });
+  }
+  var warnaBody = null, aakhirBody = null;
+  if (this.isName('warna')) { this.next(); warnaBody = this.parseBlock(); }
+  if (this.isName('aakhir')) { this.next(); aakhirBody = this.parseBlock(); }
+  if (handlers.length === 0 && !aakhirBody) {
+    throw ghalti('SyntaxGhalti', 'koshish ke baad pakro ya aakhir zaroor likho', start.line);
+  }
+  return { t: 'koshish', body: body, handlers: handlers, warna: warnaBody, aakhir: aakhirBody, line: start.line };
+};
+
+Parser.prototype.parseSaath = function () {
+  var start = this.next();
+  var items = [];
+  while (true) {
+    var expr = this.parseExpression();
+    var asName = null;
+    if (this.isName('jaise')) {
+      this.next();
+      asName = this.parseTargetList();
+    }
+    items.push({ expr: expr, asName: asName });
+    if (this.isOp(',')) { this.next(); continue; }
+    break;
+  }
+  var body = this.parseBlock();
+  return { t: 'saath', items: items, body: body, line: start.line };
+};
+
+Parser.prototype.parseSimple = function () {
+  var t = this.peek();
+  if (t.type === 'NAME') {
+    switch (t.value) {
+      case 'wapas': {
+        this.next();
+        var nt = this.peek();
+        if (nt.type === 'NEWLINE' || nt.type === 'EOF' || nt.type === 'DEDENT' || this.isOp(';')) {
+          return { t: 'wapas', value: null, line: t.line };
+        }
+        return { t: 'wapas', value: this.parseExpressionList(), line: t.line };
+      }
+      case 'todo': this.next(); return { t: 'todo', line: t.line };
+      case 'jaari': this.next(); return { t: 'jaari', line: t.line };
+      case 'guzaro': this.next(); return { t: 'guzaro', line: t.line };
+      case 'uthao': {
+        this.next();
+        var ut = this.peek();
+        if (ut.type === 'NEWLINE' || ut.type === 'EOF' || ut.type === 'DEDENT' || this.isOp(';')) {
+          return { t: 'uthao', value: null, line: t.line };
+        }
+        var val = this.parseExpression();
+        if (this.isName('se')) { this.next(); this.parseExpression(); }
+        return { t: 'uthao', value: val, line: t.line };
+      }
+      case 'duniya': {
+        this.next();
+        var names = [];
+        while (true) {
+          var dn = this.next();
+          if (dn.type !== 'NAME' || KEYWORDS.has(dn.value)) {
+            throw ghalti('SyntaxGhalti', 'duniya ke baad naam likho', dn.line);
+          }
+          names.push(dn.value);
+          if (this.isOp(',')) { this.next(); continue; }
+          break;
+        }
+        return { t: 'duniya', names: names, line: t.line };
+      }
+      case 'mitao': {
+        this.next();
+        var targets = [this.parseTargetList()];
+        return { t: 'mitao', targets: targets, line: t.line };
+      }
+      case 'dawa_karo': {
+        this.next();
+        var cond = this.parseExpression();
+        var msg = null;
+        if (this.isOp(',')) { this.next(); msg = this.parseExpression(); }
+        return { t: 'dawa', cond: cond, msg: msg, line: t.line };
+      }
+      case 'lao': {
+        this.next();
+        var mods = [];
+        while (true) {
+          var mt = this.next();
+          if (mt.type !== 'NAME') throw ghalti('SyntaxGhalti', 'lao ke baad module ka naam likho', mt.line);
+          var modName = mt.value, alias = null;
+          while (this.isOp('.')) {
+            this.next();
+            var part = this.next();
+            if (part.type !== 'NAME') throw ghalti('SyntaxGhalti', 'module ka naam theek nahi', part.line);
+            modName += '.' + part.value;
+          }
+          if (this.isName('jaise')) {
+            this.next();
+            var at2 = this.next();
+            if (at2.type !== 'NAME' || KEYWORDS.has(at2.value)) {
+              throw ghalti('SyntaxGhalti', 'jaise ke baad naam likho', at2.line);
+            }
+            alias = at2.value;
+          }
+          mods.push({ name: modName, alias: alias });
+          if (this.isOp(',')) { this.next(); continue; }
+          break;
+        }
+        return { t: 'lao', mods: mods, line: t.line };
+      }
+      case 'se': {
+        this.next();
+        var smt = this.next();
+        if (smt.type !== 'NAME') throw ghalti('SyntaxGhalti', 'se ke baad module ka naam likho', smt.line);
+        var sMod = smt.value;
+        while (this.isOp('.')) {
+          this.next();
+          var sp = this.next();
+          if (sp.type !== 'NAME') throw ghalti('SyntaxGhalti', 'module ka naam theek nahi', sp.line);
+          sMod += '.' + sp.value;
+        }
+        this.expectName('lao');
+        var cheezein = [];
+        var paren = false;
+        if (this.isOp('(')) { this.next(); paren = true; }
+        while (true) {
+          if (this.isOp('*')) {
+            this.next();
+            cheezein.push({ name: '*', alias: null });
+          } else {
+            var ct = this.next();
+            if (ct.type !== 'NAME') throw ghalti('SyntaxGhalti', 'lao ke baad cheez ka naam likho', ct.line);
+            var cAlias = null;
+            if (this.isName('jaise')) {
+              this.next();
+              var cat = this.next();
+              if (cat.type !== 'NAME' || KEYWORDS.has(cat.value)) {
+                throw ghalti('SyntaxGhalti', 'jaise ke baad naam likho', cat.line);
+              }
+              cAlias = cat.value;
+            }
+            cheezein.push({ name: ct.value, alias: cAlias });
+          }
+          if (this.isOp(',')) {
+            this.next();
+            if (paren && this.isOp(')')) break;
+            continue;
+          }
+          break;
+        }
+        if (paren) this.expectOp(')');
+        return { t: 'se_lao', mod: sMod, cheezein: cheezein, line: t.line };
+      }
+    }
+  }
+
+  // Expression / assignment
+  var first = this.parseExpressionList();
+  var augOps = ['+=', '-=', '*=', '/=', '//=', '%=', '**='];
+  if (this.peek().type === 'OP' && augOps.indexOf(this.peek().value) !== -1) {
+    var op = this.next();
+    var val = this.parseExpressionList();
+    return { t: 'augassign', target: first, op: op.value.slice(0, -1), value: val, line: op.line };
+  }
+  if (this.isOp('=')) {
+    var segments = [first];
+    while (this.isOp('=')) {
+      this.next();
+      segments.push(this.parseExpressionList());
+    }
+    var value = segments.pop();
+    return { t: 'assign', targets: segments, value: value, line: t.line };
+  }
+  return { t: 'expr', value: first, line: t.line };
+};
+
+/* Target list: naam, a.b, a[i], ya (a, b) / a, b */
+Parser.prototype.parseTargetList = function () {
+  var first = this.parseTarget();
+  if (this.isOp(',')) {
+    var items = [first];
+    while (this.isOp(',')) {
+      this.next();
+      if (this.isName('mein') || this.isOp('=') || this.isOp(':') ||
+          this.peek().type === 'NEWLINE') break;
+      items.push(this.parseTarget());
+    }
+    return { t: 'jora_target', items: items, line: first.line };
+  }
+  return first;
+};
+Parser.prototype.parseTarget = function () {
+  if (this.isOp('(') || this.isOp('[')) {
+    var open = this.next();
+    var close = open.value === '(' ? ')' : ']';
+    var items = [];
+    if (!this.isOp(close)) {
+      while (true) {
+        items.push(this.parseTargetList());
+        if (this.isOp(',')) {
+          this.next();
+          if (this.isOp(close)) break;
+          continue;
+        }
+        break;
+      }
+    }
+    this.expectOp(close);
+    if (items.length === 1 && open.value === '(') return items[0];
+    return { t: 'jora_target', items: items, line: open.line };
+  }
+  if (this.isOp('*')) {
+    var st = this.next();
+    return { t: 'star_target', target: this.parseTarget(), line: st.line };
+  }
+  var expr = this.parsePostfix(this.parsePrimary());
+  return expr;
+};
+
+/* ============================== Expressions ============================== */
+
+Parser.prototype.parseExpressionList = function () {
+  var first;
+  if (this.isOp('*')) {
+    var st = this.next();
+    first = { t: 'star_target', target: this.parseTarget(), line: st.line };
+  } else {
+    first = this.parseExpression();
+  }
+  if (this.isOp(',')) {
+    var items = [first];
+    while (this.isOp(',')) {
+      this.next();
+      var nt = this.peek();
+      if (nt.type === 'NEWLINE' || nt.type === 'EOF' || nt.type === 'DEDENT' ||
+          this.isOp(';') || this.isOp('=') || this.isOp(')') || this.isOp(']')) break;
+      if (this.isOp('*')) {
+        var st2 = this.next();
+        items.push({ t: 'star_target', target: this.parseTarget(), line: st2.line });
+      } else {
+        items.push(this.parseExpression());
+      }
+    }
+    return { t: 'jora', items: items, line: first.line };
+  }
+  return first;
+};
+
+Parser.prototype.parseExpression = function () {
+  if (this.isName('chhota_kaam')) {
+    var lt = this.next();
+    var ps = this.parseParams(false);
+    this.expectOp(':');
+    var bodyExpr = this.parseExpression();
+    return {
+      t: 'chhota_kaam', params: ps,
+      body: [{ t: 'wapas', value: bodyExpr, line: lt.line }],
+      line: lt.line
+    };
+  }
+  var expr = this.parseYa();
+  if (this.isName('agar')) {
+    var at = this.next();
+    var cond = this.parseYa();
+    this.expectName('warna');
+    var warna = this.parseExpression();
+    return { t: 'shart_expr', value: expr, cond: cond, warna: warna, line: at.line };
+  }
+  return expr;
+};
+
+Parser.prototype.parseYa = function () {
+  var left = this.parseAur();
+  while (this.isName('ya')) {
+    var op = this.next();
+    var right = this.parseAur();
+    left = { t: 'ya', left: left, right: right, line: op.line };
+  }
+  return left;
+};
+Parser.prototype.parseAur = function () {
+  var left = this.parseNahi();
+  while (this.isName('aur')) {
+    var op = this.next();
+    var right = this.parseNahi();
+    left = { t: 'aur', left: left, right: right, line: op.line };
+  }
+  return left;
+};
+Parser.prototype.parseNahi = function () {
+  if (this.isName('nahi')) {
+    var op = this.next();
+    // "nahi mein" sirf muqable mein aata hai, yahan nahi
+    return { t: 'nahi', value: this.parseNahi(), line: op.line };
+  }
+  return this.parseMuqabla();
+};
+Parser.prototype.parseMuqabla = function () {
+  var left = this.parseBitOr();
+  var ops = [];
+  while (true) {
+    var t = this.peek();
+    var op = null;
+    if (t.type === 'OP' && ['==', '!=', '<', '<=', '>', '>='].indexOf(t.value) !== -1) {
+      op = t.value; this.next();
+    } else if (this.isName('hai')) {
+      this.next();
+      if (this.isName('nahi')) { this.next(); op = 'hai nahi'; }
+      else op = 'hai';
+    } else if (this.isName('mein')) {
+      this.next(); op = 'mein';
+    } else if (this.isName('nahi') && this.isName('mein', 1)) {
+      this.next(); this.next(); op = 'nahi mein';
+    } else break;
+    var right = this.parseBitOr();
+    ops.push({ op: op, right: right, line: t.line });
+  }
+  if (ops.length === 0) return left;
+  return { t: 'muqabla', left: left, ops: ops, line: left.line };
+};
+Parser.prototype.parseBitOr = function () { return this.binaryLevel('parseBitXor', ['|']); };
+Parser.prototype.parseBitXor = function () { return this.binaryLevel('parseBitAnd', ['^']); };
+Parser.prototype.parseBitAnd = function () { return this.binaryLevel('parseShift', ['&']); };
+Parser.prototype.parseShift = function () { return this.binaryLevel('parseJama', ['<<', '>>']); };
+Parser.prototype.parseJama = function () { return this.binaryLevel('parseZarb', ['+', '-']); };
+Parser.prototype.parseZarb = function () { return this.binaryLevel('parseUnary', ['*', '/', '//', '%']); };
+Parser.prototype.binaryLevel = function (nextLevel, ops) {
+  var left = this[nextLevel]();
+  while (this.peek().type === 'OP' && ops.indexOf(this.peek().value) !== -1) {
+    var op = this.next();
+    var right = this[nextLevel]();
+    left = { t: 'binop', op: op.value, left: left, right: right, line: op.line };
+  }
+  return left;
+};
+Parser.prototype.parseUnary = function () {
+  var t = this.peek();
+  if (t.type === 'OP' && (t.value === '-' || t.value === '+' || t.value === '~')) {
+    this.next();
+    return { t: 'unary', op: t.value, value: this.parseUnary(), line: t.line };
+  }
+  return this.parseTaaqat();
+};
+Parser.prototype.parseTaaqat = function () {
+  var left = this.parsePostfix(this.parsePrimary());
+  if (this.isOp('**')) {
+    var op = this.next();
+    var right = this.parseUnary(); // daayein taraf se bandhta hai, -2**2 = -4
+    return { t: 'binop', op: '**', left: left, right: right, line: op.line };
+  }
+  return left;
+};
+
+Parser.prototype.parsePostfix = function (expr) {
+  while (true) {
+    if (this.isOp('(')) {
+      var ct = this.next();
+      var args = [], kwargs = [], starArgs = [], kwStar = null;
+      if (!this.isOp(')')) {
+        while (true) {
+          if (this.isOp('**')) {
+            this.next();
+            kwStar = this.parseExpression();
+          } else if (this.isOp('*')) {
+            this.next();
+            starArgs.push(this.parseExpression());
+          } else if (this.peek().type === 'NAME' && this.isOp('=', 1)) {
+            var kn = this.next().value;
+            this.next();
+            kwargs.push({ name: kn, value: this.parseExpression() });
+          } else {
+            var arg = this.parseExpression();
+            if (this.isName('har')) {
+              // generator expression: f(x har x mein ...)
+              arg = this.parseComprehensionRest(arg, 'fehrist');
+            }
+            args.push(arg);
+          }
+          if (this.isOp(',')) {
+            this.next();
+            if (this.isOp(')')) break;
+            continue;
+          }
+          break;
+        }
+      }
+      this.expectOp(')');
+      expr = { t: 'call', func: expr, args: args, kwargs: kwargs, starArgs: starArgs, kwStar: kwStar, line: ct.line };
+    } else if (this.isOp('[')) {
+      var it = this.next();
+      var index = this.parseSubscript();
+      this.expectOp(']');
+      expr = { t: 'index', obj: expr, index: index, line: it.line };
+    } else if (this.isOp('.')) {
+      var dt = this.next();
+      var at = this.next();
+      if (at.type !== 'NAME') {
+        throw ghalti('SyntaxGhalti', "'.' ke baad naam likho", at.line);
+      }
+      expr = { t: 'attr', obj: expr, name: at.value, line: dt.line };
+    } else break;
+  }
+  return expr;
+};
+
+Parser.prototype.parseSubscript = function () {
+  // slice ya index (ya jora index)
+  var first = null;
+  if (!this.isOp(':')) first = this.parseExpression();
+  if (this.isOp(':')) {
+    this.next();
+    var stop = null, step = null;
+    if (!this.isOp(':') && !this.isOp(']')) stop = this.parseExpression();
+    if (this.isOp(':')) {
+      this.next();
+      if (!this.isOp(']')) step = this.parseExpression();
+    }
+    return { t: 'slice', start: first, stop: stop, step: step, line: first ? first.line : this.peek().line };
+  }
+  if (this.isOp(',')) {
+    var items = [first];
+    while (this.isOp(',')) {
+      this.next();
+      if (this.isOp(']')) break;
+      items.push(this.parseExpression());
+    }
+    return { t: 'jora', items: items, line: first.line };
+  }
+  return first;
+};
+
+/* Comprehension ka baqi hissa: har x mein ... [agar ...] [har y mein ...] */
+Parser.prototype.parseComprehensionRest = function (elt, kind, keyElt) {
+  var clauses = [];
+  while (this.isName('har')) {
+    var ht = this.next();
+    var target = this.parseTargetList();
+    this.expectName('mein');
+    var iter = this.parseYa(); // comprehension mein iter shart se pehle rukta hai
+    var conds = [];
+    while (this.isName('agar')) {
+      this.next();
+      conds.push(this.parseYa());
+    }
+    clauses.push({ target: target, iter: iter, conds: conds, line: ht.line });
+  }
+  return { t: 'comprehension', kind: kind, elt: elt, keyElt: keyElt || null, clauses: clauses, line: elt.line };
+};
+
+Parser.prototype.parsePrimary = function () {
+  var t = this.next();
+  if (t.type === 'NUMBER') return { t: 'number', value: t.value, line: t.line };
+  if (t.type === 'STRING') {
+    var node = this.stringNode(t);
+    // Saath saath likhe jumlay jud jate hain: "a" "b"
+    while (this.peek().type === 'STRING') {
+      var nt = this.next();
+      var right = this.stringNode(nt);
+      node = { t: 'binop', op: '+', left: node, right: right, line: t.line };
+    }
+    return node;
+  }
+  if (t.type === 'NAME') {
+    if (t.value === 'sahi') return { t: 'bool', value: true, line: t.line };
+    if (t.value === 'ghalat') return { t: 'bool', value: false, line: t.line };
+    if (t.value === 'khaali') return { t: 'khaali', line: t.line };
+    if (KEYWORDS.has(t.value)) {
+      throw ghalti('SyntaxGhalti', "'" + t.value + "' yahan nahi aa sakta", t.line);
+    }
+    return { t: 'name', name: t.value, line: t.line };
+  }
+  if (t.type === 'OP' && t.value === '(') {
+    if (this.isOp(')')) { this.next(); return { t: 'jora', items: [], line: t.line }; }
+    if (this.isOp('*')) {
+      this.next();
+      var starFirst = { t: 'star', value: this.parseExpression(), line: t.line };
+      var sItems = [starFirst];
+      while (this.isOp(',')) {
+        this.next();
+        if (this.isOp(')')) break;
+        if (this.isOp('*')) { this.next(); sItems.push({ t: 'star', value: this.parseExpression(), line: t.line }); }
+        else sItems.push(this.parseExpression());
+      }
+      this.expectOp(')');
+      return { t: 'jora', items: sItems, line: t.line };
+    }
+    var first = this.parseExpression();
+    if (this.isName('har')) {
+      var gen = this.parseComprehensionRest(first, 'fehrist');
+      this.expectOp(')');
+      return gen;
+    }
+    if (this.isOp(',')) {
+      var items = [first];
+      while (this.isOp(',')) {
+        this.next();
+        if (this.isOp(')')) break;
+        if (this.isOp('*')) { this.next(); items.push({ t: 'star', value: this.parseExpression(), line: t.line }); }
+        else items.push(this.parseExpression());
+      }
+      this.expectOp(')');
+      return { t: 'jora', items: items, line: t.line };
+    }
+    this.expectOp(')');
+    return first;
+  }
+  if (t.type === 'OP' && t.value === '[') {
+    if (this.isOp(']')) { this.next(); return { t: 'fehrist', items: [], line: t.line }; }
+    var fFirst;
+    if (this.isOp('*')) { this.next(); fFirst = { t: 'star', value: this.parseExpression(), line: t.line }; }
+    else fFirst = this.parseExpression();
+    if (this.isName('har')) {
+      var comp = this.parseComprehensionRest(fFirst, 'fehrist');
+      this.expectOp(']');
+      return comp;
+    }
+    var fItems = [fFirst];
+    while (this.isOp(',')) {
+      this.next();
+      if (this.isOp(']')) break;
+      if (this.isOp('*')) { this.next(); fItems.push({ t: 'star', value: this.parseExpression(), line: t.line }); }
+      else fItems.push(this.parseExpression());
+    }
+    this.expectOp(']');
+    return { t: 'fehrist', items: fItems, line: t.line };
+  }
+  if (t.type === 'OP' && t.value === '{') {
+    if (this.isOp('}')) { this.next(); return { t: 'lughat', pairs: [], line: t.line }; }
+    if (this.isOp('**')) {
+      this.next();
+      var dFirst = { key: null, value: this.parseExpression() };
+      var dPairs = [dFirst];
+      while (this.isOp(',')) {
+        this.next();
+        if (this.isOp('}')) break;
+        dPairs.push(this.parseDictPair());
+      }
+      this.expectOp('}');
+      return { t: 'lughat', pairs: dPairs, line: t.line };
+    }
+    var kFirst = this.parseExpression();
+    if (this.isOp(':')) {
+      this.next();
+      var vFirst = this.parseExpression();
+      if (this.isName('har')) {
+        var dComp = this.parseComprehensionRest(vFirst, 'lughat', kFirst);
+        this.expectOp('}');
+        return dComp;
+      }
+      var pairs = [{ key: kFirst, value: vFirst }];
+      while (this.isOp(',')) {
+        this.next();
+        if (this.isOp('}')) break;
+        pairs.push(this.parseDictPair());
+      }
+      this.expectOp('}');
+      return { t: 'lughat', pairs: pairs, line: t.line };
+    }
+    if (this.isName('har')) {
+      var sComp = this.parseComprehensionRest(kFirst, 'majmooa');
+      this.expectOp('}');
+      return sComp;
+    }
+    var sItems2 = [kFirst];
+    while (this.isOp(',')) {
+      this.next();
+      if (this.isOp('}')) break;
+      if (this.isOp('*')) { this.next(); sItems2.push({ t: 'star', value: this.parseExpression(), line: t.line }); }
+      else sItems2.push(this.parseExpression());
+    }
+    this.expectOp('}');
+    return { t: 'majmooa', items: sItems2, line: t.line };
+  }
+  throw ghalti('SyntaxGhalti', "yahan '" + this.describe(t) + "' samajh nahi aaya", t.line);
+};
+
+Parser.prototype.parseDictPair = function () {
+  if (this.isOp('**')) {
+    this.next();
+    return { key: null, value: this.parseExpression() };
+  }
+  var key = this.parseExpression();
+  this.expectOp(':');
+  var value = this.parseExpression();
+  return { key: key, value: value };
+};
+
+Parser.prototype.stringNode = function (tok) {
+  var v = tok.value;
+  if (v.fparts) {
+    var parts = v.fparts.map(function (p) {
+      if (p.text !== undefined) return { text: p.text };
+      var sub = new Parser(tokenize(p.expr));
+      var expr = sub.parseExpression();
+      if (sub.peek().type !== 'EOF' && sub.peek().type !== 'NEWLINE') {
+        throw ghalti('SyntaxGhalti', 'f-string ke andar wala code theek nahi: {' + p.expr + '}', tok.line);
+      }
+      return { expr: expr, spec: p.spec };
+    });
+    return { t: 'fstring', parts: parts, line: tok.line };
+  }
+  return { t: 'string', value: v.value, line: tok.line };
+};
+
+function parse(source) {
+  return new Parser(tokenize(source)).parseProgram();
+}
+
+/* ============================== Environment (scope) ============================== */
+
+function Env(parent) {
+  this.vars = new Map();
+  this.parent = parent || null;
+  this.duniyaNames = new Set();
+}
+Env.prototype.root = function () {
+  var e = this;
+  while (e.parent) e = e.parent;
+  return e;
+};
+Env.prototype.lookup = function (name) {
+  var e = this;
+  while (e) {
+    if (e.vars.has(name)) return e.vars.get(name);
+    e = e.parent;
+  }
+  return undefined;
+};
+Env.prototype.has = function (name) { return this.lookup(name) !== undefined; };
+Env.prototype.set = function (name, value) {
+  if (this.duniyaNames.has(name)) { this.root().vars.set(name, value); return; }
+  this.vars.set(name, value);
+};
+Env.prototype.delete = function (name) {
+  if (this.duniyaNames.has(name)) return this.root().vars.delete(name);
+  return this.vars.delete(name);
+};
+
+/* ============================== Interpreter ============================== */
+
+function Interpreter(io) {
+  this.io = io || {};
+  this.output = '';
+  this.globals = new Env(null);
+  this.frames = [];
+  this.callDepth = 0;
+  this.modules = {};
+  var self = this;
+  installBuiltins(this);
+  installModules(this);
+  this.io.likho = this.io.likho || this.io.print || function (text) { self.output += text; };
+}
+
+Interpreter.prototype.run = function (source) {
+  var body = parse(source);
+  this.execBlock(body, this.globals);
+  return this.output;
+};
+
+Interpreter.prototype.execBlock = function (body, env) {
+  var last = null;
+  for (var i = 0; i < body.length; i++) {
+    last = this.execStmt(body[i], env);
+  }
+  return last;
+};
+
+Interpreter.prototype.execStmt = function (node, env) {
+  switch (node.t) {
+    case 'expr': return this.evalExpr(node.value, env);
+    case 'guzaro': return null;
+    case 'todo': throw new TodoSignal();
+    case 'jaari': throw new JaariSignal();
+    case 'wapas':
+      throw new WapasSignal(node.value ? this.evalExpr(node.value, env) : null);
+    case 'duniya':
+      node.names.forEach(function (n) { env.duniyaNames.add(n); });
+      return null;
+    case 'assign': {
+      var value = this.evalExpr(node.value, env);
+      for (var i = 0; i < node.targets.length; i++) {
+        this.assignTarget(node.targets[i], value, env, node.line);
+      }
+      return null;
+    }
+    case 'augassign': {
+      var current = this.evalTargetValue(node.target, env);
+      var rhs = this.evalExpr(node.value, env);
+      var result;
+      if (node.op === '+' && Array.isArray(current)) {
+        // fehrist += ... wohi fehrist barhti hai (Python jaisa)
+        var extra = fehristMein(rhs, this, node.line);
+        for (var k = 0; k < extra.length; k++) current.push(extra[k]);
+        result = current;
+      } else {
+        result = this.binop(node.op, current, rhs, node.line);
+      }
+      this.assignTarget(node.target, result, env, node.line);
+      return null;
+    }
+    case 'agar': {
+      for (var b = 0; b < node.branches.length; b++) {
+        if (sachHai(this.evalExpr(node.branches[b].cond, env))) {
+          return this.execBlock(node.branches[b].body, env);
+        }
+      }
+      if (node.warna) return this.execBlock(node.warna, env);
+      return null;
+    }
+    case 'jabtak': {
+      var broke = false;
+      while (sachHai(this.evalExpr(node.cond, env))) {
+        try {
+          this.execBlock(node.body, env);
+        } catch (e) {
+          if (e instanceof TodoSignal) { broke = true; break; }
+          if (e instanceof JaariSignal) continue;
+          throw e;
+        }
+      }
+      if (!broke && node.warna) this.execBlock(node.warna, env);
+      return null;
+    }
+    case 'har': {
+      var items = fehristMein(this.evalExpr(node.iter, env), this, node.line);
+      var broke2 = false;
+      for (var idx = 0; idx < items.length; idx++) {
+        this.assignTarget(node.target, items[idx], env, node.line);
+        try {
+          this.execBlock(node.body, env);
+        } catch (e2) {
+          if (e2 instanceof TodoSignal) { broke2 = true; break; }
+          if (e2 instanceof JaariSignal) continue;
+          throw e2;
+        }
+      }
+      if (!broke2 && node.warna) this.execBlock(node.warna, env);
+      return null;
+    }
+    case 'kaam': {
+      var fn = this.makeFunction(node, env, node.name);
+      env.set(node.name, fn);
+      return null;
+    }
+    case 'jamaat': {
+      var parent = null;
+      if (node.parent) {
+        parent = this.evalExpr(node.parent, env);
+        if (!(parent instanceof UPClass)) {
+          throw ghalti('QismGhalti', 'jamaat ki walid (parent) bhi aik jamaat honi chahiye', node.line);
+        }
+      }
+      var cls = new UPClass(node.name, parent);
+      var classEnv = new Env(env);
+      this.execBlock(node.body, classEnv);
+      var self = this;
+      classEnv.vars.forEach(function (val, key) {
+        if (val instanceof UPFunction) {
+          val.definingClass = cls;
+          cls.methods.set(key, val);
+        } else {
+          cls.attrs.set(key, val);
+        }
+      });
+      env.set(node.name, cls);
+      return null;
+    }
+    case 'koshish': {
+      var caught = null, hasCaught = false;
+      try {
+        try {
+          this.execBlock(node.body, env);
+        } catch (e3) {
+          if (e3 instanceof WapasSignal || e3 instanceof TodoSignal || e3 instanceof JaariSignal) throw e3;
+          var ghaltiValue = this.toGhaltiValue(e3, node.line);
+          var handled = false;
+          for (var h = 0; h < node.handlers.length; h++) {
+            var handler = node.handlers[h];
+            if (this.handlerMatches(handler, ghaltiValue, env)) {
+              if (handler.asName) env.set(handler.asName, ghaltiValue);
+              this.execBlock(handler.body, env);
+              handled = true;
+              break;
+            }
+          }
+          if (!handled) throw e3;
+          hasCaught = true;
+        }
+        if (!hasCaught && node.warna) this.execBlock(node.warna, env);
+      } finally {
+        if (node.aakhir) this.execBlock(node.aakhir, env);
+      }
+      return null;
+    }
+    case 'uthao': {
+      if (!node.value) {
+        var lastGhalti = this.frames.length ? this.frames[this.frames.length - 1].lastGhalti : null;
+        if (lastGhalti) throw ghalti(lastGhalti.typeName, lastGhalti.message, node.line);
+        throw ghalti('Ghalti', 'uthao bina ghalti ke istemaal hua', node.line);
+      }
+      var v = this.evalExpr(node.value, env);
+      if (typeof v === 'string') throw ghalti('Ghalti', v, node.line);
+      if (v instanceof UPGhaltiValue) throw ghalti(v.typeName, v.message, node.line);
+      if (v instanceof UPClass || v instanceof UPType) {
+        throw ghalti(v.name, '', node.line);
+      }
+      throw ghalti('QismGhalti', 'uthao ke saath jumla ya ghalti ki qism likho', node.line);
+    }
+    case 'dawa': {
+      if (!sachHai(this.evalExpr(node.cond, env))) {
+        var msg = node.msg ? jumlaBanao(this.evalExpr(node.msg, env), this, node.line)
+                           : 'dawa ghalat nikla';
+        throw ghalti('DawaGhalti', msg, node.line);
+      }
+      return null;
+    }
+    case 'mitao': {
+      for (var m = 0; m < node.targets.length; m++) {
+        this.deleteTarget(node.targets[m], env, node.line);
+      }
+      return null;
+    }
+    case 'lao': {
+      for (var li = 0; li < node.mods.length; li++) {
+        var mod = this.loadModule(node.mods[li].name, node.line);
+        var bindName = node.mods[li].alias || node.mods[li].name.split('.')[0];
+        env.set(bindName, mod);
+      }
+      return null;
+    }
+    case 'se_lao': {
+      var smod = this.loadModule(node.mod, node.line);
+      for (var si = 0; si < node.cheezein.length; si++) {
+        var cheez = node.cheezein[si];
+        if (cheez.name === '*') {
+          smod.attrs.forEach(function (val, key) {
+            if (key[0] !== '_') env.set(key, val);
+          });
+        } else {
+          if (!smod.attrs.has(cheez.name)) {
+            throw ghalti('NaamGhalti',
+              "'" + cheez.name + "' module '" + node.mod + "' mein nahi hai", node.line);
+          }
+          env.set(cheez.alias || cheez.name, smod.attrs.get(cheez.name));
+        }
+      }
+      return null;
+    }
+    case 'saath': {
+      var resources = [];
+      try {
+        for (var wi = 0; wi < node.items.length; wi++) {
+          var res = this.evalExpr(node.items[wi].expr, env);
+          resources.push(res);
+          if (node.items[wi].asName) {
+            this.assignTarget(node.items[wi].asName, res, env, node.line);
+          }
+        }
+        return this.execBlock(node.body, env);
+      } finally {
+        for (var ri = resources.length - 1; ri >= 0; ri--) {
+          var r = resources[ri];
+          try {
+            if (r instanceof UPFile && !r.band) fileBandKaro(r);
+            else if (r instanceof UPInstance) {
+              var bm = r.cls.dhoondoMethod('band_karo');
+              if (bm) this.callValue(new BoundMethod(r, bm.func), [], {}, node.line);
+            }
+          } catch (ignore) {}
+        }
+      }
+    }
+  }
+  throw ghalti('Ghalti', 'ye statement samajh nahi aaya: ' + node.t, node.line);
+};
+
+Interpreter.prototype.toGhaltiValue = function (e, line) {
+  if (e instanceof UPGhalti) return new UPGhaltiValue(e.typeName, e.message, e.line || line);
+  if (e instanceof RangeError) {
+    return new UPGhaltiValue('Ghalti', 'bohat zyada gehri recursion — kaam khud ko baar baar bula raha hai', line);
+  }
+  return new UPGhaltiValue('Ghalti', String(e && e.message ? e.message : e), line);
+};
+
+var GHALTI_WALID = {
+  'Ghalti': null, 'QeematGhalti': 'Ghalti', 'QismGhalti': 'Ghalti',
+  'NaamGhalti': 'Ghalti', 'ChaabiGhalti': 'Ghalti', 'HaddGhalti': 'Ghalti',
+  'SifarTaqseemGhalti': 'Ghalti', 'SifatGhalti': 'Ghalti',
+  'DawaGhalti': 'Ghalti', 'SyntaxGhalti': 'Ghalti', 'FileGhalti': 'Ghalti',
+  'ValueError': 'QeematGhalti', 'TypeError': 'QismGhalti', 'NameError': 'NaamGhalti',
+  'KeyError': 'ChaabiGhalti', 'IndexError': 'HaddGhalti',
+  'ZeroDivisionError': 'SifarTaqseemGhalti', 'AttributeError': 'SifatGhalti'
+};
+function ghaltiMatches(wanted, actual) {
+  var cur = actual;
+  while (cur) {
+    if (cur === wanted) return true;
+    cur = GHALTI_WALID[cur];
+  }
+  // Angrezi naam bhi chal jayein
+  var alias = { 'ValueError': 'QeematGhalti', 'TypeError': 'QismGhalti',
+    'NameError': 'NaamGhalti', 'KeyError': 'ChaabiGhalti', 'IndexError': 'HaddGhalti',
+    'ZeroDivisionError': 'SifarTaqseemGhalti', 'AttributeError': 'SifatGhalti',
+    'Exception': 'Ghalti' };
+  if (alias[wanted]) return ghaltiMatches(alias[wanted], actual);
+  return false;
+}
+
+Interpreter.prototype.handlerMatches = function (handler, ghaltiValue, env) {
+  if (!handler.typeExpr) return true;
+  var t = this.evalExpr(handler.typeExpr, env);
+  var names = [];
+  if (t instanceof Jora) {
+    t.items.forEach(function (x) { names.push(x instanceof UPClass || x instanceof UPType ? x.name : jumlaBanao(x)); });
+  } else if (t instanceof UPClass || t instanceof UPType) {
+    names.push(t.name);
+  } else if (typeof t === 'string') {
+    names.push(t);
+  } else {
+    throw ghalti('QismGhalti', 'pakro ke saath ghalti ki qism likho, masalan: pakro QeematGhalti:', handler.line);
+  }
+  return names.some(function (n) { return ghaltiMatches(n, ghaltiValue.typeName); });
+};
+
+Interpreter.prototype.loadModule = function (name, line) {
+  var base = name.split('.')[0];
+  if (this.modules[base]) return this.modules[base];
+  var available = Object.keys(this.modules).join(', ');
+  throw ghalti('NaamGhalti',
+    "module '" + name + "' nahi mila. UrduPython ke module ye hain: " + available, line);
+};
+
+Interpreter.prototype.makeFunction = function (node, env, name) {
+  var self = this;
+  var params = node.params.params.map(function (p) {
+    return {
+      name: p.name, kwOnly: p.kwOnly,
+      def: p.def ? self.evalExpr(p.def, env) : undefined,
+      hasDef: !!p.def
+    };
+  });
+  var fn = new UPFunction(name || '<chhota_kaam>', params, node.body, env, node.line);
+  fn.star = node.params.star;
+  fn.kwargsName = node.params.kwargs;
+  return fn;
+};
+
+/* ============================== Assignment ============================== */
+
+Interpreter.prototype.assignTarget = function (target, value, env, line) {
+  switch (target.t) {
+    case 'name':
+      env.set(target.name, value);
+      return;
+    case 'jora':
+    case 'jora_target': {
+      var items = fehristMein(value, this, line);
+      var starIdx = -1;
+      target.items.forEach(function (it, i) { if (it.t === 'star_target') starIdx = i; });
+      if (starIdx === -1) {
+        if (items.length !== target.items.length) {
+          throw ghalti('QeematGhalti',
+            'khulne ke liye ' + target.items.length + ' qeematein chahiye theen, ' + items.length + ' mili', line);
+        }
+        for (var i = 0; i < items.length; i++) {
+          this.assignTarget(target.items[i], items[i], env, line);
+        }
+      } else {
+        var before = starIdx;
+        var after = target.items.length - starIdx - 1;
+        if (items.length < before + after) {
+          throw ghalti('QeematGhalti', 'khulne ke liye qeematein kam hain', line);
+        }
+        for (var b = 0; b < before; b++) this.assignTarget(target.items[b], items[b], env, line);
+        var middle = items.slice(before, items.length - after);
+        this.assignTarget(target.items[starIdx].target, middle, env, line);
+        for (var a = 0; a < after; a++) {
+          this.assignTarget(target.items[starIdx + 1 + a], items[items.length - after + a], env, line);
+        }
+      }
+      return;
+    }
+    case 'star_target':
+      this.assignTarget(target.target, fehristMein(value, this, line), env, line);
+      return;
+    case 'index': {
+      var obj = this.evalExpr(target.obj, env);
+      var idx = this.evalExpr(target.index, env);
+      this.setIndex(obj, idx, value, target.line);
+      return;
+    }
+    case 'attr': {
+      var o = this.evalExpr(target.obj, env);
+      this.setAttr(o, target.name, value, target.line);
+      return;
+    }
+  }
+  throw ghalti('SyntaxGhalti', 'is par qeemat nahi rakh sakte', line);
+};
+
+Interpreter.prototype.evalTargetValue = function (target, env) {
+  return this.evalExpr(target, env);
+};
+
+Interpreter.prototype.deleteTarget = function (target, env, line) {
+  if (target.t === 'name') {
+    if (!env.delete(target.name)) {
+      throw ghalti('NaamGhalti', "naam '" + target.name + "' hai hi nahi", line);
+    }
+    return;
+  }
+  if (target.t === 'index') {
+    var obj = this.evalExpr(target.obj, env);
+    var idx = this.evalExpr(target.index, env);
+    if (Array.isArray(obj)) {
+      var i = this.checkIndex(obj.length, idx, line);
+      obj.splice(i, 1);
+      return;
+    }
+    if (obj instanceof Lughat) {
+      var code = chaabiCode(idx, line);
+      if (!obj.map.delete(code)) throw ghalti('ChaabiGhalti', shakalBanao(idx, this, line), line);
+      return;
+    }
+    throw ghalti('QismGhalti', "'" + qismKaNaam(obj) + "' mein se mita nahi sakte", line);
+  }
+  if (target.t === 'attr') {
+    var o = this.evalExpr(target.obj, env);
+    if (o instanceof UPInstance && o.attrs.delete(target.name)) return;
+    throw ghalti('SifatGhalti', "'" + target.name + "' hai hi nahi", line);
+  }
+  if (target.t === 'jora_target') {
+    for (var k = 0; k < target.items.length; k++) this.deleteTarget(target.items[k], env, line);
+    return;
+  }
+  throw ghalti('SyntaxGhalti', 'ye mita nahi sakte', line);
+};
+
+Interpreter.prototype.checkIndex = function (length, idx, line) {
+  if (typeof idx === 'boolean') idx = idx ? 1 : 0;
+  if (!isAdad(idx)) {
+    throw ghalti('QismGhalti', 'index adad hona chahiye, ' + qismKaNaam(idx) + ' mila', line);
+  }
+  var i = idx < 0 ? idx + length : idx;
+  if (i < 0 || i >= length) {
+    throw ghalti('HaddGhalti', 'index ' + idx + ' hadd se bahar hai (lambai ' + length + ')', line);
+  }
+  return i;
+};
+
+Interpreter.prototype.setIndex = function (obj, idx, value, line) {
+  if (Array.isArray(obj)) {
+    if (idx && idx.t === 'slice') throw ghalti('Ghalti', 'slice par qeemat rakhna abhi nahi hai', line);
+    obj[this.checkIndex(obj.length, idx, line)] = value;
+    return;
+  }
+  if (obj instanceof Lughat) {
+    obj.map.set(chaabiCode(idx, line), [idx, value]);
+    return;
+  }
+  if (typeof obj === 'string') {
+    throw ghalti('QismGhalti', 'jumla badla nahi ja sakta — naya jumla banao', line);
+  }
+  if (obj instanceof Jora) {
+    throw ghalti('QismGhalti', 'jora (tuple) badla nahi ja sakta', line);
+  }
+  throw ghalti('QismGhalti', "'" + qismKaNaam(obj) + "' mein qeemat nahi rakh sakte", line);
+};
+
+Interpreter.prototype.setAttr = function (obj, name, value, line) {
+  if (obj instanceof UPInstance) { obj.attrs.set(name, value); return; }
+  if (obj instanceof UPClass) {
+    if (value instanceof UPFunction) { value.definingClass = obj; obj.methods.set(name, value); }
+    else obj.attrs.set(name, value);
+    return;
+  }
+  if (obj instanceof UPModule) { obj.attrs.set(name, value); return; }
+  throw ghalti('SifatGhalti', "'" + qismKaNaam(obj) + "' par sifat nahi rakh sakte", line);
+};
+
+/* ============================== Expressions ============================== */
+
+Interpreter.prototype.evalExpr = function (node, env) {
+  switch (node.t) {
+    case 'number': return node.value;
+    case 'string': return node.value;
+    case 'bool': return node.value;
+    case 'khaali': return null;
+    case 'name': {
+      var v = env.lookup(node.name);
+      if (v === undefined) {
+        var hint = ENGLISH_SUGGESTIONS[node.name]
+          ? " — UrduPython mein isay '" + ENGLISH_SUGGESTIONS[node.name] + "' kehte hain" : '';
+        throw ghalti('NaamGhalti', "naam '" + node.name + "' pehchana nahi gaya" + hint, node.line);
+      }
+      return v;
+    }
+    case 'fstring': {
+      var out = '';
+      for (var i = 0; i < node.parts.length; i++) {
+        var part = node.parts[i];
+        if (part.text !== undefined) out += part.text;
+        else {
+          var val = this.evalExpr(part.expr, env);
+          out += part.spec ? formatSpec(val, part.spec, this, node.line)
+                           : jumlaBanao(val, this, node.line);
+        }
+      }
+      return out;
+    }
+    case 'fehrist': {
+      var list = [];
+      for (var li = 0; li < node.items.length; li++) {
+        if (node.items[li].t === 'star') {
+          list.push.apply(list, fehristMein(this.evalExpr(node.items[li].value, env), this, node.line));
+        } else list.push(this.evalExpr(node.items[li], env));
+      }
+      return list;
+    }
+    case 'jora': {
+      var tItems = [];
+      for (var ti = 0; ti < node.items.length; ti++) {
+        if (node.items[ti].t === 'star') {
+          tItems.push.apply(tItems, fehristMein(this.evalExpr(node.items[ti].value, env), this, node.line));
+        } else tItems.push(this.evalExpr(node.items[ti], env));
+      }
+      return new Jora(tItems);
+    }
+    case 'lughat': {
+      var dict = new Lughat();
+      for (var di = 0; di < node.pairs.length; di++) {
+        var pair = node.pairs[di];
+        if (pair.key === null) {
+          var other = this.evalExpr(pair.value, env);
+          if (!(other instanceof Lughat)) {
+            throw ghalti('QismGhalti', '** ke baad lughat honi chahiye', node.line);
+          }
+          other.map.forEach(function (p, code) { dict.map.set(code, [p[0], p[1]]); });
+        } else {
+          var key = this.evalExpr(pair.key, env);
+          dict.map.set(chaabiCode(key, node.line), [key, this.evalExpr(pair.value, env)]);
+        }
+      }
+      return dict;
+    }
+    case 'majmooa': {
+      var set = new Majmooa();
+      for (var si = 0; si < node.items.length; si++) {
+        if (node.items[si].t === 'star') {
+          var expanded = fehristMein(this.evalExpr(node.items[si].value, env), this, node.line);
+          for (var ei = 0; ei < expanded.length; ei++) {
+            set.map.set(chaabiCode(expanded[ei], node.line), expanded[ei]);
+          }
+        } else {
+          var sv = this.evalExpr(node.items[si], env);
+          set.map.set(chaabiCode(sv, node.line), sv);
+        }
+      }
+      return set;
+    }
+    case 'comprehension':
+      return this.evalComprehension(node, env);
+    case 'chhota_kaam':
+      return this.makeFunction(node, env, '<chhota_kaam>');
+    case 'shart_expr':
+      return sachHai(this.evalExpr(node.cond, env))
+        ? this.evalExpr(node.value, env)
+        : this.evalExpr(node.warna, env);
+    case 'ya': {
+      var lv = this.evalExpr(node.left, env);
+      return sachHai(lv) ? lv : this.evalExpr(node.right, env);
+    }
+    case 'aur': {
+      var av = this.evalExpr(node.left, env);
+      return sachHai(av) ? this.evalExpr(node.right, env) : av;
+    }
+    case 'nahi':
+      return !sachHai(this.evalExpr(node.value, env));
+    case 'unary': {
+      var uv = this.evalExpr(node.value, env);
+      if (!isNumber(uv)) {
+        throw ghalti('QismGhalti', "'" + node.op + "' " + qismKaNaam(uv) + ' par nahi lag sakta', node.line);
+      }
+      if (node.op === '-') return wrapNum(-numVal(uv), isFloaty(uv));
+      if (node.op === '+') return wrapNum(+numVal(uv), isFloaty(uv));
+      if (node.op === '~') {
+        if (!isAdad(uv) && typeof uv !== 'boolean') {
+          throw ghalti('QismGhalti', "'~' sirf adad par lagta hai", node.line);
+        }
+        return ~numVal(uv);
+      }
+      break;
+    }
+    case 'binop': {
+      var left = this.evalExpr(node.left, env);
+      var right = this.evalExpr(node.right, env);
+      return this.binop(node.op, left, right, node.line);
+    }
+    case 'muqabla': {
+      var cur = this.evalExpr(node.left, env);
+      for (var mi = 0; mi < node.ops.length; mi++) {
+        var nextVal = this.evalExpr(node.ops[mi].right, env);
+        if (!this.compareOp(node.ops[mi].op, cur, nextVal, node.ops[mi].line)) return false;
+        cur = nextVal;
+      }
+      return true;
+    }
+    case 'attr': {
+      var obj = this.evalExpr(node.obj, env);
+      return this.getAttr(obj, node.name, node.line);
+    }
+    case 'index': {
+      var iobj = this.evalExpr(node.obj, env);
+      if (node.index && node.index.t === 'slice') {
+        return this.getSlice(iobj, node.index, env, node.line);
+      }
+      var idx = this.evalExpr(node.index, env);
+      return this.getIndex(iobj, idx, node.line);
+    }
+    case 'call': {
+      var func = this.evalExpr(node.func, env);
+      var args = [];
+      for (var ai = 0; ai < node.args.length; ai++) args.push(this.evalExpr(node.args[ai], env));
+      for (var sai = 0; sai < node.starArgs.length; sai++) {
+        args.push.apply(args, fehristMein(this.evalExpr(node.starArgs[sai], env), this, node.line));
+      }
+      var kwargs = {};
+      for (var ki = 0; ki < node.kwargs.length; ki++) {
+        kwargs[node.kwargs[ki].name] = this.evalExpr(node.kwargs[ki].value, env);
+      }
+      if (node.kwStar) {
+        var kwDict = this.evalExpr(node.kwStar, env);
+        if (!(kwDict instanceof Lughat)) {
+          throw ghalti('QismGhalti', '** ke baad lughat honi chahiye', node.line);
+        }
+        kwDict.map.forEach(function (p) {
+          if (typeof p[0] !== 'string') throw ghalti('QismGhalti', 'chaabi jumla honi chahiye', node.line);
+          kwargs[p[0]] = p[1];
+        });
+      }
+      return this.callValue(func, args, kwargs, node.line);
+    }
+  }
+  throw ghalti('Ghalti', 'ye expression samajh nahi aaya: ' + node.t, node.line);
+};
+
+Interpreter.prototype.evalComprehension = function (node, env) {
+  var self = this;
+  var resultList = [];
+  var resultDict = new Lughat();
+  var resultSet = new Majmooa();
+  var compEnv = new Env(env);
+  function chalao(clauseIdx) {
+    if (clauseIdx >= node.clauses.length) {
+      if (node.kind === 'lughat') {
+        var k = self.evalExpr(node.keyElt, compEnv);
+        resultDict.map.set(chaabiCode(k, node.line), [k, self.evalExpr(node.elt, compEnv)]);
+      } else if (node.kind === 'majmooa') {
+        var v = self.evalExpr(node.elt, compEnv);
+        resultSet.map.set(chaabiCode(v, node.line), v);
+      } else {
+        resultList.push(self.evalExpr(node.elt, compEnv));
+      }
+      return;
+    }
+    var clause = node.clauses[clauseIdx];
+    var items = fehristMein(self.evalExpr(clause.iter, compEnv), self, clause.line);
+    for (var i = 0; i < items.length; i++) {
+      self.assignTarget(clause.target, items[i], compEnv, clause.line);
+      var ok = true;
+      for (var c = 0; c < clause.conds.length; c++) {
+        if (!sachHai(self.evalExpr(clause.conds[c], compEnv))) { ok = false; break; }
+      }
+      if (ok) chalao(clauseIdx + 1);
+    }
+  }
+  chalao(0);
+  if (node.kind === 'lughat') return resultDict;
+  if (node.kind === 'majmooa') return resultSet;
+  return resultList;
+};
+
+Interpreter.prototype.compareOp = function (op, a, b, line) {
+  switch (op) {
+    case '==': return barabar(a, b, this, line);
+    case '!=': return !barabar(a, b, this, line);
+    case '<': return muqabla(a, b, line) < 0;
+    case '<=': return muqabla(a, b, line) <= 0;
+    case '>': return muqabla(a, b, line) > 0;
+    case '>=': return muqabla(a, b, line) >= 0;
+    case 'hai': return a === b || (isNumber(a) && isNumber(b) && numVal(a) === numVal(b) &&
+      typeof a === typeof b);
+    case 'hai nahi': return !this.compareOp('hai', a, b, line);
+    case 'mein': return this.contains(b, a, line);
+    case 'nahi mein': return !this.contains(b, a, line);
+  }
+  return false;
+};
+
+Interpreter.prototype.contains = function (container, item, line) {
+  var self = this;
+  if (typeof container === 'string') {
+    if (typeof item !== 'string') {
+      throw ghalti('QismGhalti', 'jumlay mein sirf jumla dhoond sakte hain', line);
+    }
+    return container.indexOf(item) !== -1;
+  }
+  if (Array.isArray(container)) {
+    return container.some(function (x) { return barabar(x, item, self, line); });
+  }
+  if (container instanceof Jora) {
+    return container.items.some(function (x) { return barabar(x, item, self, line); });
+  }
+  if (container instanceof Lughat) return container.map.has(chaabiCode(item, line));
+  if (container instanceof Majmooa) return container.map.has(chaabiCode(item, line));
+  if (container instanceof Ginti) {
+    if (!isAdad(item)) return false;
+    var arr = container.fehrist();
+    return arr.indexOf(item) !== -1;
+  }
+  throw ghalti('QismGhalti', "'" + qismKaNaam(container) + "' mein dhoond nahi sakte", line);
+};
+
+Interpreter.prototype.getIndex = function (obj, idx, line) {
+  if (typeof obj === 'string') {
+    var chars = Array.from(obj);
+    return chars[this.checkIndex(chars.length, idx, line)];
+  }
+  if (Array.isArray(obj)) return obj[this.checkIndex(obj.length, idx, line)];
+  if (obj instanceof Jora) return obj.items[this.checkIndex(obj.items.length, idx, line)];
+  if (obj instanceof Ginti) {
+    var arr = obj.fehrist();
+    return arr[this.checkIndex(arr.length, idx, line)];
+  }
+  if (obj instanceof Lughat) {
+    var code = chaabiCode(idx, line);
+    if (!obj.map.has(code)) {
+      throw ghalti('ChaabiGhalti', 'chaabi ' + shakalBanao(idx, this, line) + ' lughat mein nahi hai', line);
+    }
+    return obj.map.get(code)[1];
+  }
+  throw ghalti('QismGhalti', "'" + qismKaNaam(obj) + "' mein index nahi lag sakta", line);
+};
+
+Interpreter.prototype.getSlice = function (obj, sliceNode, env, line) {
+  var start = sliceNode.start ? this.evalExpr(sliceNode.start, env) : null;
+  var stop = sliceNode.stop ? this.evalExpr(sliceNode.stop, env) : null;
+  var step = sliceNode.step ? this.evalExpr(sliceNode.step, env) : null;
+  [start, stop, step].forEach(function (v) {
+    if (v !== null && !isAdad(v) && typeof v !== 'boolean') {
+      throw ghalti('QismGhalti', 'slice ke number adad honay chahiye', line);
+    }
+  });
+  step = step === null ? 1 : numVal(step);
+  if (step === 0) throw ghalti('QeematGhalti', 'slice ka step sifar nahi ho sakta', line);
+  var isStr = typeof obj === 'string';
+  var arr;
+  if (isStr) arr = Array.from(obj);
+  else if (Array.isArray(obj)) arr = obj;
+  else if (obj instanceof Jora) arr = obj.items;
+  else throw ghalti('QismGhalti', "'" + qismKaNaam(obj) + "' ka slice nahi ban sakta", line);
+  var len = arr.length;
+  function bandho(v, def) {
+    if (v === null) return def;
+    v = numVal(v);
+    if (v < 0) v += len;
+    if (step > 0) return Math.max(0, Math.min(len, v));
+    return Math.max(-1, Math.min(len - 1, v));
+  }
+  var s = bandho(start, step > 0 ? 0 : len - 1);
+  var e = bandho(stop, step > 0 ? len : -1);
+  var out = [];
+  if (step > 0) { for (var i = s; i < e; i += step) out.push(arr[i]); }
+  else { for (var j = s; j > e; j += step) out.push(arr[j]); }
+  if (isStr) return out.join('');
+  if (obj instanceof Jora) return new Jora(out);
+  return out;
+};
+
+/* ============================== Operators ============================== */
+
+Interpreter.prototype.binop = function (op, a, b, line) {
+  // Jumla (string) wale amal
+  if (op === '+' && typeof a === 'string' && typeof b === 'string') return a + b;
+  if (op === '*' && typeof a === 'string' && isAdad(b)) return a.repeat(Math.max(0, b));
+  if (op === '*' && isAdad(a) && typeof b === 'string') return b.repeat(Math.max(0, a));
+  if (op === '%' && typeof a === 'string') return percentFormat(a, b, this, line);
+  // Fehrist / jora
+  if (op === '+' && Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+  if (op === '*' && Array.isArray(a) && isAdad(b)) {
+    var out = [];
+    for (var i = 0; i < b; i++) out = out.concat(a);
+    return out;
+  }
+  if (op === '*' && isAdad(a) && Array.isArray(b)) return this.binop('*', b, a, line);
+  if (op === '+' && a instanceof Jora && b instanceof Jora) return new Jora(a.items.concat(b.items));
+  if (op === '*' && a instanceof Jora && isAdad(b)) {
+    var tOut = [];
+    for (var ti = 0; ti < b; ti++) tOut = tOut.concat(a.items);
+    return new Jora(tOut);
+  }
+  // Majmooa (set) wale amal
+  if (a instanceof Majmooa && b instanceof Majmooa) {
+    var res = new Majmooa();
+    if (op === '|' || op === '+') {
+      a.map.forEach(function (v, c) { res.map.set(c, v); });
+      b.map.forEach(function (v, c) { res.map.set(c, v); });
+      return res;
+    }
+    if (op === '&') {
+      a.map.forEach(function (v, c) { if (b.map.has(c)) res.map.set(c, v); });
+      return res;
+    }
+    if (op === '-') {
+      a.map.forEach(function (v, c) { if (!b.map.has(c)) res.map.set(c, v); });
+      return res;
+    }
+    if (op === '^') {
+      a.map.forEach(function (v, c) { if (!b.map.has(c)) res.map.set(c, v); });
+      b.map.forEach(function (v, c) { if (!a.map.has(c)) res.map.set(c, v); });
+      return res;
+    }
+  }
+  if (op === '|' && a instanceof Lughat && b instanceof Lughat) {
+    var merged = new Lughat();
+    a.map.forEach(function (p, c) { merged.map.set(c, [p[0], p[1]]); });
+    b.map.forEach(function (p, c) { merged.map.set(c, [p[0], p[1]]); });
+    return merged;
+  }
+
+  if (isNumber(a) && isNumber(b)) {
+    var x = numVal(a), y = numVal(b);
+    var floaty = isFloaty(a) || isFloaty(b);
+    switch (op) {
+      case '+': return wrapNum(x + y, floaty);
+      case '-': return wrapNum(x - y, floaty);
+      case '*': return wrapNum(x * y, floaty);
+      case '/':
+        if (y === 0) throw ghalti('SifarTaqseemGhalti', 'sifar (0) se taqseem nahi ho sakti', line);
+        return new Asharia(x / y);
+      case '//':
+        if (y === 0) throw ghalti('SifarTaqseemGhalti', 'sifar (0) se taqseem nahi ho sakti', line);
+        return wrapNum(Math.floor(x / y), floaty);
+      case '%':
+        if (y === 0) throw ghalti('SifarTaqseemGhalti', 'sifar (0) se baqi (modulo) nahi nikal sakta', line);
+        return wrapNum(((x % y) + y) % y, floaty);
+      case '**': {
+        if (x === 0 && y < 0) throw ghalti('SifarTaqseemGhalti', 'sifar ki manfi taaqat nahi hoti', line);
+        var r = Math.pow(x, y);
+        return wrapNum(r, floaty || y < 0 || !Number.isInteger(r));
+      }
+      case '<<': case '>>': case '&': case '|': case '^': {
+        if (floaty) throw ghalti('QismGhalti', "'" + op + "' sirf adadon par lagta hai", line);
+        if (op === '<<') return x << y;
+        if (op === '>>') return x >> y;
+        if (op === '&') return x & y;
+        if (op === '|') return x | y;
+        return x ^ y;
+      }
+    }
+  }
+
+  throw ghalti('QismGhalti',
+    "'" + qismKaNaam(a) + "' aur '" + qismKaNaam(b) + "' ke darmiyan '" + op + "' nahi lag sakta", line);
+};
+
+function percentFormat(fmt, values, interp, line) {
+  var args;
+  if (values instanceof Jora) args = values.items;
+  else if (values instanceof Lughat) args = null;
+  else args = [values];
+  var idx = 0;
+  return fmt.replace(/%(?:\(([^)]+)\))?([0\- +#]*)(\d+)?(?:\.(\d+))?([sdif%])/g,
+    function (m, key, flags, width, prec, conv) {
+      if (conv === '%') return '%';
+      var v;
+      if (key !== undefined) {
+        if (!(values instanceof Lughat)) throw ghalti('QismGhalti', '%(naam)s ke liye lughat chahiye', line);
+        var code = chaabiCode(key, line);
+        if (!values.map.has(code)) throw ghalti('ChaabiGhalti', key, line);
+        v = values.map.get(code)[1];
+      } else {
+        if (idx >= args.length) throw ghalti('QismGhalti', 'format ke liye qeematein kam hain', line);
+        v = args[idx++];
+      }
+      var s;
+      if (conv === 's') s = jumlaBanao(v, interp, line);
+      else if (conv === 'd' || conv === 'i') s = String(Math.trunc(numVal(v)));
+      else s = numVal(v).toFixed(prec !== undefined ? parseInt(prec, 10) : 6);
+      if (width) {
+        var w = parseInt(width, 10);
+        if (flags.indexOf('0') !== -1 && conv !== 's' && s[0] !== '-') {
+          while (s.length < w) s = '0' + s;
+        } else if (flags.indexOf('-') !== -1) {
+          while (s.length < w) s = s + ' ';
+        } else {
+          while (s.length < w) s = ' ' + s;
+        }
+      }
+      return s;
+    });
+}
+
+function formatSpec(v, spec, interp, line) {
+  // Masalan: .2f  ,  >10  <10  ^10  05d  .1%
+  var m = /^([<>=^])?([+\- ])?(#)?(0)?(\d+)?(,)?(?:\.(\d+))?([fFd%se])?$/.exec(spec.trim());
+  if (!m) return jumlaBanao(v, interp, line);
+  var align = m[1], zero = m[4], width = m[5] ? parseInt(m[5], 10) : 0,
+      comma = m[6], prec = m[7] !== undefined ? parseInt(m[7], 10) : null, conv = m[8];
+  var s;
+  if (conv === 'f' || conv === 'F') {
+    s = numVal(v).toFixed(prec === null ? 6 : prec);
+  } else if (conv === '%') {
+    s = (numVal(v) * 100).toFixed(prec === null ? 6 : prec) + '%';
+  } else if (conv === 'd') {
+    s = String(Math.trunc(numVal(v)));
+  } else if (conv === 'e') {
+    s = numVal(v).toExponential(prec === null ? 6 : prec);
+  } else if (conv === 's') {
+    s = jumlaBanao(v, interp, line);
+    if (prec !== null) s = s.slice(0, prec);
+  } else if (isNumber(v)) {
+    s = isFloaty(v) || prec !== null
+      ? (prec !== null ? numVal(v).toFixed(prec) : ashariaShakal(numVal(v)))
+      : String(numVal(v));
+  } else {
+    s = jumlaBanao(v, interp, line);
+  }
+  if (comma && isNumber(v)) {
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    s = parts.join('.');
+  }
+  if (width && s.length < width) {
+    var pad = width - s.length;
+    if (zero && isNumber(v) && !align) {
+      var sign = '';
+      if (s[0] === '-') { sign = '-'; s = s.slice(1); }
+      s = sign + '0'.repeat(pad) + s;
+    } else if (align === '<') s = s + ' '.repeat(pad);
+    else if (align === '^') {
+      var leftPad = Math.floor(pad / 2);
+      s = ' '.repeat(leftPad) + s + ' '.repeat(pad - leftPad);
+    } else s = ' '.repeat(pad) + s;
+  }
+  return s;
+}
+
+/* ============================== Calls ============================== */
+
+Interpreter.prototype.callValue = function (func, args, kwargs, line) {
+  kwargs = kwargs || {};
+  if (func instanceof UPBuiltin) {
+    return func.fn(this, args, kwargs, line);
+  }
+  if (func instanceof BoundMethod) {
+    return this.callFunction(func.func, [func.instance].concat(args), kwargs, line, func.instance);
+  }
+  if (func instanceof UPFunction) {
+    return this.callFunction(func, args, kwargs, line, null);
+  }
+  if (func instanceof UPType) {
+    return func.convert(this, args, kwargs, line);
+  }
+  if (func instanceof UPClass) {
+    if (func.isGhalti) {
+      return new UPGhaltiValue(func.name,
+        args.length > 0 ? jumlaBanao(args[0], this, line) : '', line);
+    }
+    var instance = new UPInstance(func);
+    var init = func.dhoondoMethod('shuru');
+    if (init) {
+      this.callFunction(init.func, [instance].concat(args), kwargs, line, instance);
+    } else if (args.length > 0 || Object.keys(kwargs).length > 0) {
+      throw ghalti('QismGhalti',
+        "'" + func.name + "' ka shuru (constructor) nahi hai, phir bhi daleel di gayi", line);
+    }
+    return instance;
+  }
+  throw ghalti('QismGhalti', "'" + qismKaNaam(func) + "' ko bulaya nahi ja sakta", line);
+};
+
+Interpreter.prototype.callFunction = function (fn, args, kwargs, line, selfInstance) {
+  if (this.callDepth > 500) {
+    throw ghalti('Ghalti', 'bohat zyada gehri recursion — kaam khud ko baar baar bula raha hai', line);
+  }
+  var env = new Env(fn.closure);
+  var positional = fn.params.filter(function (p) { return !p.kwOnly; });
+  var kwOnlyParams = fn.params.filter(function (p) { return p.kwOnly; });
+  var usedKwargs = {};
+
+  if (args.length > positional.length && !fn.star) {
+    throw ghalti('QismGhalti',
+      "'" + fn.name + "' ko zyada se zyada " + positional.length +
+      ' daleelein chahiye theen, ' + args.length + ' mili', line);
+  }
+  for (var i = 0; i < positional.length; i++) {
+    var p = positional[i];
+    if (i < args.length) {
+      if (kwargs[p.name] !== undefined) {
+        throw ghalti('QismGhalti', "'" + fn.name + "' ko '" + p.name + "' do dafa mili", line);
+      }
+      env.vars.set(p.name, args[i]);
+    } else if (kwargs[p.name] !== undefined) {
+      env.vars.set(p.name, kwargs[p.name]);
+      usedKwargs[p.name] = true;
+    } else if (p.hasDef) {
+      env.vars.set(p.name, p.def);
+    } else {
+      throw ghalti('QismGhalti',
+        "'" + fn.name + "' ko '" + p.name + "' ki qeemat nahi mili", line);
+    }
+  }
+  if (fn.star) {
+    env.vars.set(fn.star, new Jora(args.slice(positional.length)));
+  }
+  for (var k = 0; k < kwOnlyParams.length; k++) {
+    var kp = kwOnlyParams[k];
+    if (kwargs[kp.name] !== undefined) {
+      env.vars.set(kp.name, kwargs[kp.name]);
+      usedKwargs[kp.name] = true;
+    } else if (kp.hasDef) {
+      env.vars.set(kp.name, kp.def);
+    } else {
+      throw ghalti('QismGhalti',
+        "'" + fn.name + "' ko '" + kp.name + "' ki qeemat nahi mili", line);
+    }
+  }
+  var extraKwargs = new Lughat();
+  Object.keys(kwargs).forEach(function (key) {
+    if (!usedKwargs[key] && !positional.some(function (pp) { return pp.name === key; })) {
+      extraKwargs.map.set(chaabiCode(key, line), [key, kwargs[key]]);
+    }
+  });
+  if (extraKwargs.map.size > 0) {
+    if (fn.kwargsName) {
+      env.vars.set(fn.kwargsName, extraKwargs);
+    } else {
+      var firstKey = extraKwargs.map.values().next().value[0];
+      throw ghalti('QismGhalti',
+        "'" + fn.name + "' ko '" + firstKey + "' naam ki daleel nahi chahiye thi", line);
+    }
+  } else if (fn.kwargsName) {
+    env.vars.set(fn.kwargsName, extraKwargs);
+  }
+
+  this.callDepth++;
+  this.frames.push({
+    func: fn,
+    self: selfInstance || (fn.params.length && env.vars.get(fn.params[0].name) instanceof UPInstance
+      ? env.vars.get(fn.params[0].name) : null),
+    cls: fn.definingClass,
+    lastGhalti: null
+  });
+  try {
+    this.execBlock(fn.body, env);
+    return null;
+  } catch (e) {
+    if (e instanceof WapasSignal) return e.value;
+    if (e instanceof TodoSignal || e instanceof JaariSignal) {
+      throw ghalti('SyntaxGhalti', "'todo'/'jaari' sirf loop ke andar chal sakta hai", line);
+    }
+    throw e;
+  } finally {
+    this.callDepth--;
+    this.frames.pop();
+  }
+};
+
+/* ============================== Attributes / methods ============================== */
+
+Interpreter.prototype.getAttr = function (obj, name, line) {
+  if (obj instanceof UPInstance) {
+    if (obj.attrs.has(name)) return obj.attrs.get(name);
+    var m = obj.cls.dhoondoMethod(name);
+    if (m) return new BoundMethod(obj, m.func);
+    var ca = obj.cls.dhoondoAttr(name);
+    if (ca !== undefined) return ca;
+    throw ghalti('SifatGhalti',
+      "'" + obj.cls.name + "' mein '" + name + "' naam ki sifat nahi hai", line);
+  }
+  if (obj instanceof SuperProxy) {
+    if (!obj.parentClass) {
+      throw ghalti('Ghalti', 'is jamaat ki koi walid (parent) jamaat nahi hai', line);
+    }
+    var sm = obj.parentClass.dhoondoMethod(name);
+    if (sm) return new BoundMethod(obj.instance, sm.func);
+    var sa = obj.parentClass.dhoondoAttr(name);
+    if (sa !== undefined) return sa;
+    throw ghalti('SifatGhalti',
+      "walid jamaat '" + obj.parentClass.name + "' mein '" + name + "' nahi hai", line);
+  }
+  if (obj instanceof UPClass) {
+    var cm = obj.dhoondoMethod(name);
+    if (cm) return cm.func;
+    var cattr = obj.dhoondoAttr(name);
+    if (cattr !== undefined) return cattr;
+    throw ghalti('SifatGhalti', "jamaat '" + obj.name + "' mein '" + name + "' nahi hai", line);
+  }
+  if (obj instanceof UPModule) {
+    if (obj.attrs.has(name)) return obj.attrs.get(name);
+    throw ghalti('SifatGhalti', "module '" + obj.name + "' mein '" + name + "' nahi hai", line);
+  }
+  if (obj instanceof UPGhaltiValue) {
+    if (name === 'paighaam' || name === 'message') return obj.message;
+    if (name === 'qism' || name === 'type') return obj.typeName;
+    if (name === 'line') return obj.line;
+    throw ghalti('SifatGhalti', "ghalti mein '" + name + "' nahi hai", line);
+  }
+  if (obj instanceof UPFile) {
+    var fileMethod = fileMethods(this, obj, name, line);
+    if (fileMethod) return fileMethod;
+    throw ghalti('SifatGhalti', "file mein '" + name + "' nahi hai", line);
+  }
+  var method = builtinMethod(this, obj, name, line);
+  if (method) return method;
+  throw ghalti('SifatGhalti',
+    "'" + qismKaNaam(obj) + "' mein '" + name + "' naam ka tareeqa nahi hai", line);
+};
+
+function builtinMethod(interp, obj, name, line) {
+  function b(fn) { return new UPBuiltin(name, fn); }
+  function needArgs(args, n, msg) {
+    if (args.length !== n) {
+      throw ghalti('QismGhalti', "'" + name + "' ko " + n + ' daleel chahiye' + (msg ? ' — ' + msg : ''), line);
+    }
+  }
+
+  if (typeof obj === 'string') {
+    switch (name) {
+      case 'bara': case 'upper': return b(function () { return obj.toUpperCase(); });
+      case 'chhota': case 'lower': return b(function () { return obj.toLowerCase(); });
+      case 'unwaan': case 'title':
+        return b(function () {
+          return obj.replace(/\w\S*/g, function (w) {
+            return w[0].toUpperCase() + w.slice(1).toLowerCase();
+          });
+        });
+      case 'saaf': case 'strip': return b(function () { return obj.trim(); });
+      case 'saaf_baayein': case 'lstrip': return b(function () { return obj.replace(/^\s+/, ''); });
+      case 'saaf_daayein': case 'rstrip': return b(function () { return obj.replace(/\s+$/, ''); });
+      case 'kaato': case 'split':
+        return b(function (it, args) {
+          if (args.length === 0 || args[0] === null) {
+            var t = obj.trim();
+            return t === '' ? [] : t.split(/\s+/);
+          }
+          if (typeof args[0] !== 'string' || args[0] === '') {
+            throw ghalti('QeematGhalti', 'kaato ko khaali alag-karne-wala nahi de sakte', line);
+          }
+          var parts = obj.split(args[0]);
+          if (args.length > 1 && isAdad(args[1]) && args[1] >= 0 && parts.length > args[1] + 1) {
+            var head = parts.slice(0, args[1]);
+            head.push(parts.slice(args[1]).join(args[0]));
+            return head;
+          }
+          return parts;
+        });
+      case 'satron_mein_kaato': case 'splitlines':
+        return b(function () { return obj.split('\n'); });
+      case 'milao': case 'join':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          var items = fehristMein(args[0], interp, line);
+          return items.map(function (x) {
+            if (typeof x !== 'string') {
+              throw ghalti('QismGhalti', 'milao sirf jumlon ko jod sakta hai', line);
+            }
+            return x;
+          }).join(obj);
+        });
+      case 'badlo': case 'replace':
+        return b(function (it, args) {
+          if (args.length < 2) throw ghalti('QismGhalti', "'badlo' ko purana aur naya jumla chahiye", line);
+          var count = args.length > 2 ? args[2] : -1;
+          if (count < 0) return obj.split(String(args[0])).join(String(args[1]));
+          var out = obj;
+          for (var i = 0; i < count; i++) out = out.replace(String(args[0]), String(args[1]));
+          return out;
+        });
+      case 'dhoondo': case 'find':
+        return b(function (it, args) { needArgs(args, 1); return obj.indexOf(String(args[0])); });
+      case 'talaash': case 'index':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          var idx = obj.indexOf(String(args[0]));
+          if (idx === -1) throw ghalti('QeematGhalti', "'" + args[0] + "' jumlay mein nahi mila", line);
+          return idx;
+        });
+      case 'ginno': case 'count':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          var sub = String(args[0]);
+          if (sub === '') return Array.from(obj).length + 1;
+          return obj.split(sub).length - 1;
+        });
+      case 'shuru_hai': case 'shuru': case 'startswith':
+        return b(function (it, args) { needArgs(args, 1); return obj.startsWith(String(args[0])); });
+      case 'aakhir_hai': case 'endswith':
+        return b(function (it, args) { needArgs(args, 1); return obj.endsWith(String(args[0])); });
+      case 'adad_hai': case 'isdigit':
+        return b(function () { return obj.length > 0 && /^[0-9]+$/.test(obj); });
+      case 'harf_hai': case 'isalpha':
+        return b(function () { return obj.length > 0 && /^[A-Za-z\u0080-\uFFFF]+$/.test(obj); });
+      case 'markaz': case 'center':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          var w = args[0], fill = args.length > 1 ? String(args[1])[0] : ' ';
+          if (obj.length >= w) return obj;
+          var total = w - obj.length;
+          var left = Math.floor(total / 2) + (total % 2);
+          return fill.repeat(left) + obj + fill.repeat(total - left);
+        });
+      case 'sajao': case 'format':
+        return b(function (it, args, kwargs) {
+          var idx = 0;
+          return obj.replace(/\{([^}]*)\}/g, function (m, inner) {
+            var spec = null, key = inner;
+            var colon = inner.indexOf(':');
+            if (colon !== -1) { key = inner.slice(0, colon); spec = inner.slice(colon + 1); }
+            var v;
+            if (key === '') v = args[idx++];
+            else if (/^\d+$/.test(key)) v = args[parseInt(key, 10)];
+            else v = kwargs[key];
+            if (v === undefined) throw ghalti('ChaabiGhalti', key, line);
+            return spec ? formatSpec(v, spec, interp, line) : jumlaBanao(v, interp, line);
+          });
+        });
+    }
+    return null;
+  }
+
+  if (Array.isArray(obj)) {
+    switch (name) {
+      case 'jodo': case 'append':
+        return b(function (it, args) { needArgs(args, 1); obj.push(args[0]); return null; });
+      case 'barhao': case 'extend':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          fehristMein(args[0], interp, line).forEach(function (x) { obj.push(x); });
+          return null;
+        });
+      case 'ghusao': case 'insert':
+        return b(function (it, args) {
+          if (args.length !== 2) throw ghalti('QismGhalti', "'ghusao' ko jagah aur qeemat chahiye", line);
+          var i = args[0];
+          if (!isAdad(i)) throw ghalti('QismGhalti', 'jagah adad honi chahiye', line);
+          if (i < 0) i = Math.max(0, obj.length + i);
+          if (i > obj.length) i = obj.length;
+          obj.splice(i, 0, args[1]);
+          return null;
+        });
+      case 'nikalo': case 'pop':
+        return b(function (it, args) {
+          if (obj.length === 0) throw ghalti('HaddGhalti', 'khaali fehrist se nikalo nahi ho sakta', line);
+          var i = args.length === 0 ? obj.length - 1 : interp.checkIndex(obj.length, args[0], line);
+          return obj.splice(i, 1)[0];
+        });
+      case 'hatao': case 'remove':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          for (var i = 0; i < obj.length; i++) {
+            if (barabar(obj[i], args[0], interp, line)) { obj.splice(i, 1); return null; }
+          }
+          throw ghalti('QeematGhalti', shakalBanao(args[0], interp, line) + ' fehrist mein nahi hai', line);
+        });
+      case 'saaf_karo': case 'clear':
+        return b(function () { obj.length = 0; return null; });
+      case 'tartib_karo': case 'sort':
+        return b(function (it, args, kwargs) {
+          sortInPlace(interp, obj, kwargs, line);
+          return null;
+        });
+      case 'ulta_karo': case 'reverse':
+        return b(function () { obj.reverse(); return null; });
+      case 'ginno': case 'count':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          return obj.filter(function (x) { return barabar(x, args[0], interp, line); }).length;
+        });
+      case 'dhoondo': case 'index':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          for (var i = 0; i < obj.length; i++) {
+            if (barabar(obj[i], args[0], interp, line)) return i;
+          }
+          throw ghalti('QeematGhalti', shakalBanao(args[0], interp, line) + ' fehrist mein nahi hai', line);
+        });
+      case 'naqal': case 'copy':
+        return b(function () { return obj.slice(); });
+    }
+    return null;
+  }
+
+  if (obj instanceof Jora) {
+    switch (name) {
+      case 'ginno': case 'count':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          return obj.items.filter(function (x) { return barabar(x, args[0], interp, line); }).length;
+        });
+      case 'dhoondo': case 'index':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          for (var i = 0; i < obj.items.length; i++) {
+            if (barabar(obj.items[i], args[0], interp, line)) return i;
+          }
+          throw ghalti('QeematGhalti', shakalBanao(args[0], interp, line) + ' joray mein nahi hai', line);
+        });
+    }
+    return null;
+  }
+
+  if (obj instanceof Lughat) {
+    switch (name) {
+      case 'chabiyan': case 'keys':
+        return b(function () {
+          var out = [];
+          obj.map.forEach(function (p) { out.push(p[0]); });
+          return out;
+        });
+      case 'qeematein': case 'values':
+        return b(function () {
+          var out = [];
+          obj.map.forEach(function (p) { out.push(p[1]); });
+          return out;
+        });
+      case 'jore': case 'items':
+        return b(function () {
+          var out = [];
+          obj.map.forEach(function (p) { out.push(new Jora([p[0], p[1]])); });
+          return out;
+        });
+      case 'lao_qeemat': case 'get':
+        return b(function (it, args) {
+          if (args.length < 1) throw ghalti('QismGhalti', "'lao_qeemat' ko chaabi chahiye", line);
+          var code = chaabiCode(args[0], line);
+          if (obj.map.has(code)) return obj.map.get(code)[1];
+          return args.length > 1 ? args[1] : null;
+        });
+      case 'nikalo': case 'pop':
+        return b(function (it, args) {
+          if (args.length < 1) throw ghalti('QismGhalti', "'nikalo' ko chaabi chahiye", line);
+          var code = chaabiCode(args[0], line);
+          if (obj.map.has(code)) {
+            var v = obj.map.get(code)[1];
+            obj.map.delete(code);
+            return v;
+          }
+          if (args.length > 1) return args[1];
+          throw ghalti('ChaabiGhalti', shakalBanao(args[0], interp, line), line);
+        });
+      case 'rakho': case 'setdefault':
+        return b(function (it, args) {
+          if (args.length < 1) throw ghalti('QismGhalti', "'rakho' ko chaabi chahiye", line);
+          var code = chaabiCode(args[0], line);
+          if (!obj.map.has(code)) obj.map.set(code, [args[0], args.length > 1 ? args[1] : null]);
+          return obj.map.get(code)[1];
+        });
+      case 'taaza_karo': case 'update':
+        return b(function (it, args, kwargs) {
+          if (args.length > 0 && args[0] instanceof Lughat) {
+            args[0].map.forEach(function (p, c) { obj.map.set(c, [p[0], p[1]]); });
+          }
+          Object.keys(kwargs).forEach(function (k) {
+            obj.map.set(chaabiCode(k, line), [k, kwargs[k]]);
+          });
+          return null;
+        });
+      case 'saaf_karo': case 'clear':
+        return b(function () { obj.map.clear(); return null; });
+      case 'naqal': case 'copy':
+        return b(function () {
+          var copy = new Lughat();
+          obj.map.forEach(function (p, c) { copy.map.set(c, [p[0], p[1]]); });
+          return copy;
+        });
+    }
+    return null;
+  }
+
+  if (obj instanceof Majmooa) {
+    switch (name) {
+      case 'jodo': case 'add':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          obj.map.set(chaabiCode(args[0], line), args[0]);
+          return null;
+        });
+      case 'hatao': case 'remove':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          if (!obj.map.delete(chaabiCode(args[0], line))) {
+            throw ghalti('ChaabiGhalti', shakalBanao(args[0], interp, line) + ' majmooay mein nahi hai', line);
+          }
+          return null;
+        });
+      case 'nikalo': case 'discard':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          obj.map.delete(chaabiCode(args[0], line));
+          return null;
+        });
+      case 'milao': case 'union':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          var other = toMajmooa(args[0], interp, line);
+          var res = new Majmooa();
+          obj.map.forEach(function (v, c) { res.map.set(c, v); });
+          other.map.forEach(function (v, c) { res.map.set(c, v); });
+          return res;
+        });
+      case 'mushtarka': case 'intersection':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          var other = toMajmooa(args[0], interp, line);
+          var res = new Majmooa();
+          obj.map.forEach(function (v, c) { if (other.map.has(c)) res.map.set(c, v); });
+          return res;
+        });
+      case 'farq': case 'difference':
+        return b(function (it, args) {
+          needArgs(args, 1);
+          var other = toMajmooa(args[0], interp, line);
+          var res = new Majmooa();
+          obj.map.forEach(function (v, c) { if (!other.map.has(c)) res.map.set(c, v); });
+          return res;
+        });
+      case 'saaf_karo': case 'clear':
+        return b(function () { obj.map.clear(); return null; });
+      case 'naqal': case 'copy':
+        return b(function () {
+          var copy = new Majmooa();
+          obj.map.forEach(function (v, c) { copy.map.set(c, v); });
+          return copy;
+        });
+    }
+    return null;
+  }
+
+  return null;
+}
+
+function toMajmooa(v, interp, line) {
+  if (v instanceof Majmooa) return v;
+  var set = new Majmooa();
+  fehristMein(v, interp, line).forEach(function (x) {
+    set.map.set(chaabiCode(x, line), x);
+  });
+  return set;
+}
+
+function sortInPlace(interp, arr, kwargs, line) {
+  var keyFn = kwargs.chaabi || kwargs.key || null;
+  var ulta = sachHai(kwargs.ulta !== undefined ? kwargs.ulta : kwargs.reverse);
+  var decorated = arr.map(function (x, i) {
+    return { v: x, k: keyFn ? interp.callValue(keyFn, [x], {}, line) : x, i: i };
+  });
+  decorated.sort(function (a, b) {
+    var c = muqabla(a.k, b.k, line);
+    if (c === 0) return a.i - b.i;
+    return ulta ? -c : c;
+  });
+  for (var i = 0; i < arr.length; i++) arr[i] = decorated[i].v;
+  return arr;
+}
+
+/* ============================== File ============================== */
+
+function fileBandKaro(file) {
+  file.band = true;
+}
+function fileMethods(interp, file, name, line) {
+  function b(fn) { return new UPBuiltin(name, fn); }
+  function checkBand() {
+    if (file.band) throw ghalti('FileGhalti', 'file band ho chuki hai', line);
+  }
+  switch (name) {
+    case 'parho': case 'read':
+      return b(function (it, args) {
+        checkBand();
+        if (file.mode !== 'r') throw ghalti('FileGhalti', 'ye file parhne ke liye nahi khuli', line);
+        if (args.length > 0 && isAdad(args[0])) {
+          var chunk = file.buffer.slice(file.pos, file.pos + args[0]);
+          file.pos += chunk.length;
+          return chunk;
+        }
+        var rest = file.buffer.slice(file.pos);
+        file.pos = file.buffer.length;
+        return rest;
+      });
+    case 'satar_parho': case 'readline':
+      return b(function () {
+        checkBand();
+        if (file.pos >= file.buffer.length) return '';
+        var nl = file.buffer.indexOf('\n', file.pos);
+        var end = nl === -1 ? file.buffer.length : nl + 1;
+        var s = file.buffer.slice(file.pos, end);
+        file.pos = end;
+        return s;
+      });
+    case 'satrein': case 'readlines':
+      return b(function () {
+        checkBand();
+        var rest = file.buffer.slice(file.pos);
+        file.pos = file.buffer.length;
+        if (rest === '') return [];
+        var lines = rest.split('\n');
+        if (lines[lines.length - 1] === '') lines.pop();
+        return lines.map(function (l) { return l + '\n'; });
+      });
+    case 'likho': case 'write':
+      return b(function (it, args) {
+        checkBand();
+        if (file.mode === 'r') throw ghalti('FileGhalti', 'ye file likhne ke liye nahi khuli', line);
+        var text = jumlaBanao(args[0], interp, line);
+        if (file.mode === 'w') {
+          file.fs.appendFileSync(file.path, text);
+        } else {
+          file.fs.appendFileSync(file.path, text);
+        }
+        return Array.from(text).length;
+      });
+    case 'band_karo': case 'close':
+      return b(function () { fileBandKaro(file); return null; });
+  }
+  return null;
+}
+
+/* ============================== Builtins ============================== */
+
+function installBuiltins(interp) {
+  var g = interp.globals;
+  function def(name, fn) { g.vars.set(name, new UPBuiltin(name, fn)); }
+  function need(args, n, name, line) {
+    if (args.length !== n) {
+      throw ghalti('QismGhalti', "'" + name + "' ko " + n + ' daleel chahiye, ' + args.length + ' mili', line);
+    }
+  }
+
+  def('likho', function (it, args, kwargs, line) {
+    var sep = kwargs.alag !== undefined ? String(kwargs.alag)
+      : (kwargs.sep !== undefined ? String(kwargs.sep) : ' ');
+    var end = kwargs.aakhir !== undefined ? String(kwargs.aakhir)
+      : (kwargs.end !== undefined ? String(kwargs.end) : '\n');
+    var text = args.map(function (a) { return jumlaBanao(a, it, line); }).join(sep) + end;
+    it.io.likho(text);
+    return null;
+  });
+
+  def('poochho', function (it, args, kwargs, line) {
+    var prompt = args.length > 0 ? jumlaBanao(args[0], it, line) : '';
+    if (it.io.poochho) return String(it.io.poochho(prompt));
+    if (it.io.input) return String(it.io.input(prompt));
+    if (typeof global !== 'undefined' && typeof global.prompt === 'function' &&
+        typeof window !== 'undefined') {
+      var ans = global.prompt(prompt);
+      return ans === null ? '' : ans;
+    }
+    throw ghalti('Ghalti', 'poochho ke liye input ka zariya nahi mila', line);
+  });
+
+  def('lambai', function (it, args, kwargs, line) {
+    need(args, 1, 'lambai', line);
+    return lambaiOf(args[0], line);
+  });
+
+  def('qism', function (it, args, kwargs, line) {
+    need(args, 1, 'qism', line);
+    return typeOfValue(it, args[0]);
+  });
+
+  def('qism_hai', function (it, args, kwargs, line) {
+    need(args, 2, 'qism_hai', line);
+    return isInstanceOf(it, args[0], args[1], line);
+  });
+
+  def('ginti', function (it, args, kwargs, line) {
+    if (args.length < 1 || args.length > 3) {
+      throw ghalti('QismGhalti', "'ginti' ko 1 se 3 daleelein chahiye", line);
+    }
+    args.forEach(function (a) {
+      if (!isAdad(a) && typeof a !== 'boolean') {
+        throw ghalti('QismGhalti', 'ginti ke number adad honay chahiye', line);
+      }
+    });
+    var start = 0, stop, step = 1;
+    if (args.length === 1) { stop = numVal(args[0]); }
+    else if (args.length === 2) { start = numVal(args[0]); stop = numVal(args[1]); }
+    else { start = numVal(args[0]); stop = numVal(args[1]); step = numVal(args[2]); }
+    if (step === 0) throw ghalti('QeematGhalti', 'ginti ka step sifar nahi ho sakta', line);
+    return new Ginti(start, stop, step);
+  });
+
+  def('jama', function (it, args, kwargs, line) {
+    if (args.length < 1) throw ghalti('QismGhalti', "'jama' ko fehrist chahiye", line);
+    var items = fehristMein(args[0], it, line);
+    var total = args.length > 1 ? args[1] : 0;
+    items.forEach(function (x) { total = it.binop('+', total, x, line); });
+    return total;
+  });
+
+  function baraChhota(name, isMax) {
+    return function (it, args, kwargs, line) {
+      var items;
+      if (args.length === 1) items = fehristMein(args[0], it, line);
+      else if (args.length > 1) items = args;
+      else throw ghalti('QismGhalti', "'" + name + "' ko daleel chahiye", line);
+      if (items.length === 0) {
+        if (kwargs.bunyad !== undefined) return kwargs.bunyad;
+        if (kwargs.default !== undefined) return kwargs.default;
+        throw ghalti('QeematGhalti', "'" + name + "' khaali fehrist par nahi chal sakta", line);
+      }
+      var keyFn = kwargs.chaabi || kwargs.key || null;
+      var best = items[0];
+      var bestKey = keyFn ? it.callValue(keyFn, [best], {}, line) : best;
+      for (var i = 1; i < items.length; i++) {
+        var k = keyFn ? it.callValue(keyFn, [items[i]], {}, line) : items[i];
+        var c = muqabla(k, bestKey, line);
+        if (isMax ? c > 0 : c < 0) { best = items[i]; bestKey = k; }
+      }
+      return best;
+    };
+  }
+  def('sab_se_bara', baraChhota('sab_se_bara', true));
+  def('sab_se_chhota', baraChhota('sab_se_chhota', false));
+
+  def('tartib', function (it, args, kwargs, line) {
+    need(args, 1, 'tartib', line);
+    var items = fehristMein(args[0], it, line);
+    return sortInPlace(it, items, kwargs, line);
+  });
+
+  def('ulta', function (it, args, kwargs, line) {
+    need(args, 1, 'ulta', line);
+    return fehristMein(args[0], it, line).reverse();
+  });
+
+  def('ginno', function (it, args, kwargs, line) {
+    if (args.length < 1) throw ghalti('QismGhalti', "'ginno' ko fehrist chahiye", line);
+    var start = args.length > 1 ? args[1] : (kwargs.shuru !== undefined ? kwargs.shuru : 0);
+    if (!isAdad(start)) throw ghalti('QismGhalti', 'ginno ki shuruaat adad honi chahiye', line);
+    return fehristMein(args[0], it, line).map(function (x, i) {
+      return new Jora([start + i, x]);
+    });
+  });
+
+  def('jodo', function (it, args, kwargs, line) {
+    if (args.length === 0) return [];
+    var lists = args.map(function (a) { return fehristMein(a, it, line); });
+    var n = Math.min.apply(null, lists.map(function (l) { return l.length; }));
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      out.push(new Jora(lists.map(function (l) { return l[i]; })));
+    }
+    return out;
+  });
+
+  def('naqsha', function (it, args, kwargs, line) {
+    if (args.length < 2) throw ghalti('QismGhalti', "'naqsha' ko kaam aur fehrist chahiye", line);
+    var lists = args.slice(1).map(function (a) { return fehristMein(a, it, line); });
+    var n = Math.min.apply(null, lists.map(function (l) { return l.length; }));
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      out.push(it.callValue(args[0], lists.map(function (l) { return l[i]; }), {}, line));
+    }
+    return out;
+  });
+
+  def('chhano', function (it, args, kwargs, line) {
+    need(args, 2, 'chhano', line);
+    return fehristMein(args[1], it, line).filter(function (x) {
+      if (args[0] === null) return sachHai(x);
+      return sachHai(it.callValue(args[0], [x], {}, line));
+    });
+  });
+
+  def('mutlaq', function (it, args, kwargs, line) {
+    need(args, 1, 'mutlaq', line);
+    if (!isNumber(args[0])) throw ghalti('QismGhalti', "'mutlaq' sirf adad par lagta hai", line);
+    return wrapNum(Math.abs(numVal(args[0])), isFloaty(args[0]));
+  });
+
+  def('gol', function (it, args, kwargs, line) {
+    if (args.length < 1) throw ghalti('QismGhalti', "'gol' ko adad chahiye", line);
+    if (!isNumber(args[0])) throw ghalti('QismGhalti', "'gol' sirf adad par lagta hai", line);
+    var x = numVal(args[0]);
+    if (args.length === 1) {
+      // Python jaisa: aadha qareebi juft (even) ki taraf
+      var floor = Math.floor(x);
+      var diff = x - floor;
+      if (diff < 0.5) return floor;
+      if (diff > 0.5) return floor + 1;
+      return floor % 2 === 0 ? floor : floor + 1;
+    }
+    var nd = args[1];
+    if (!isAdad(nd)) throw ghalti('QismGhalti', 'gol ke darjay adad honay chahiye', line);
+    var factor = Math.pow(10, nd);
+    return new Asharia(Math.round(x * factor) / factor);
+  });
+
+  def('taaqat', function (it, args, kwargs, line) {
+    if (args.length < 2) throw ghalti('QismGhalti', "'taaqat' ko bunyad aur taaqat chahiye", line);
+    var r = it.binop('**', args[0], args[1], line);
+    if (args.length > 2) r = it.binop('%', r, args[2], line);
+    return r;
+  });
+
+  def('sab', function (it, args, kwargs, line) {
+    need(args, 1, 'sab', line);
+    return fehristMein(args[0], it, line).every(sachHai);
+  });
+  def('koi_bhi', function (it, args, kwargs, line) {
+    need(args, 1, 'koi_bhi', line);
+    return fehristMein(args[0], it, line).some(sachHai);
+  });
+
+  def('shakal', function (it, args, kwargs, line) {
+    need(args, 1, 'shakal', line);
+    return shakalBanao(args[0], it, line);
+  });
+
+  def('harf', function (it, args, kwargs, line) {
+    need(args, 1, 'harf', line);
+    if (!isAdad(args[0])) throw ghalti('QismGhalti', "'harf' ko adad chahiye", line);
+    try { return String.fromCodePoint(args[0]); }
+    catch (e) { throw ghalti('QeematGhalti', 'ye adad harf nahi ban sakta', line); }
+  });
+  def('harf_adad', function (it, args, kwargs, line) {
+    need(args, 1, 'harf_adad', line);
+    if (typeof args[0] !== 'string' || Array.from(args[0]).length !== 1) {
+      throw ghalti('QismGhalti', "'harf_adad' ko aik harf chahiye", line);
+    }
+    return args[0].codePointAt(0);
+  });
+
+  def('walid', function (it, args, kwargs, line) {
+    var frame = null;
+    for (var i = it.frames.length - 1; i >= 0; i--) {
+      if (it.frames[i].cls) { frame = it.frames[i]; break; }
+    }
+    if (!frame || !frame.self) {
+      throw ghalti('Ghalti', 'walid() sirf jamaat ke tareeqay (method) ke andar chal sakta hai', line);
+    }
+    return new SuperProxy(frame.cls.parent, frame.self);
+  });
+
+  def('kholo', function (it, args, kwargs, line) {
+    if (args.length < 1) throw ghalti('QismGhalti', "'kholo' ko file ka naam chahiye", line);
+    var fs = null;
+    try {
+      if (typeof require === 'function') fs = require('fs');
+    } catch (e) { fs = null; }
+    if (!fs) {
+      throw ghalti('FileGhalti',
+        'browser mein file nahi khul sakti — file ke liye computer par chalao: node urdupython.js program.upy', line);
+    }
+    var modeRaw = args.length > 1 ? String(args[1]) : 'r';
+    var modeMap = { 'r': 'r', 'w': 'w', 'a': 'a', 'parho': 'r', 'likho': 'w', 'jodo': 'a' };
+    var mode = modeMap[modeRaw];
+    if (!mode) throw ghalti('QeematGhalti', "kholo ka tareeqa 'r', 'w' ya 'a' hona chahiye", line);
+    try {
+      return new UPFile(String(args[0]), mode, fs);
+    } catch (e) {
+      throw ghalti('FileGhalti', "file '" + args[0] + "' nahi khuli — " + e.message, line);
+    }
+  });
+
+  def('madad', function (it, args, kwargs, line) {
+    it.io.likho(
+      'UrduPython — Python jaisi taaqat, apni zubaan mein 🇵🇰\n' +
+      'Khaas alfaaz: agar warnagar warna jabtak har mein kaam wapas jamaat\n' +
+      '  koshish pakro aakhir uthao todo jaari guzaro lao se jaise\n' +
+      '  sahi ghalat khaali aur ya nahi hai chhota_kaam duniya saath\n' +
+      'Aam kaam: likho poochho lambai qism qism_hai ginti jama sab_se_bara\n' +
+      '  sab_se_chhota tartib ulta ginno jodo naqsha chhano mutlaq gol\n' +
+      '  taaqat sab koi_bhi shakal harf harf_adad walid kholo\n' +
+      'Qismein: adad asharia jumla sach_jhoot fehrist lughat jora majmooa\n' +
+      'Module: lao hisaab / be_tarteeb / waqt / json\n');
+    return null;
+  });
+
+  /* Qismein (types) — ye bulaye bhi ja sakte hain: adad("12") */
+  var types = {};
+  function defType(name, check, convert) {
+    var t = new UPType(name, check, convert);
+    types[name] = t;
+    g.vars.set(name, t);
+    return t;
+  }
+  defType('adad',
+    function (v) { return isAdad(v); },
+    function (it, args, kwargs, line) {
+      if (args.length === 0) return 0;
+      var v = args[0];
+      if (typeof v === 'boolean') return v ? 1 : 0;
+      if (typeof v === 'number') return Math.trunc(v);
+      if (v instanceof Asharia) return Math.trunc(v.v);
+      if (typeof v === 'string') {
+        var s = v.trim().replace(/_/g, '');
+        var base = args.length > 1 ? args[1] : 10;
+        var n = parseInt(s, base);
+        if (s === '' || Number.isNaN(n) ||
+            (base === 10 && !/^[+-]?\d+$/.test(s))) {
+          throw ghalti('QeematGhalti', "'" + v + "' adad nahi ban sakta", line);
+        }
+        return n;
+      }
+      throw ghalti('QismGhalti', "'" + qismKaNaam(v) + "' adad nahi ban sakta", line);
+    });
+  defType('asharia',
+    function (v) { return v instanceof Asharia; },
+    function (it, args, kwargs, line) {
+      if (args.length === 0) return new Asharia(0);
+      var v = args[0];
+      if (isNumber(v)) return new Asharia(numVal(v));
+      if (typeof v === 'string') {
+        var n = parseFloat(v.trim());
+        if (Number.isNaN(n)) throw ghalti('QeematGhalti', "'" + v + "' asharia nahi ban sakta", line);
+        return new Asharia(n);
+      }
+      throw ghalti('QismGhalti', "'" + qismKaNaam(v) + "' asharia nahi ban sakta", line);
+    });
+  defType('jumla',
+    function (v) { return typeof v === 'string'; },
+    function (it, args, kwargs, line) {
+      if (args.length === 0) return '';
+      return jumlaBanao(args[0], it, line);
+    });
+  defType('sach_jhoot',
+    function (v) { return typeof v === 'boolean'; },
+    function (it, args) { return args.length === 0 ? false : sachHai(args[0]); });
+  defType('fehrist',
+    function (v) { return Array.isArray(v); },
+    function (it, args, kwargs, line) {
+      if (args.length === 0) return [];
+      return fehristMein(args[0], it, line);
+    });
+  defType('jora',
+    function (v) { return v instanceof Jora; },
+    function (it, args, kwargs, line) {
+      if (args.length === 0) return new Jora([]);
+      return new Jora(fehristMein(args[0], it, line));
+    });
+  defType('lughat',
+    function (v) { return v instanceof Lughat; },
+    function (it, args, kwargs, line) {
+      var dict = new Lughat();
+      if (args.length > 0) {
+        if (args[0] instanceof Lughat) {
+          args[0].map.forEach(function (p, c) { dict.map.set(c, [p[0], p[1]]); });
+        } else {
+          fehristMein(args[0], it, line).forEach(function (pair) {
+            var items = fehristMein(pair, it, line);
+            if (items.length !== 2) {
+              throw ghalti('QeematGhalti', 'lughat ke har joray mein chaabi aur qeemat honi chahiye', line);
+            }
+            dict.map.set(chaabiCode(items[0], line), [items[0], items[1]]);
+          });
+        }
+      }
+      Object.keys(kwargs).forEach(function (k) {
+        dict.map.set(chaabiCode(k, line), [k, kwargs[k]]);
+      });
+      return dict;
+    });
+  defType('majmooa',
+    function (v) { return v instanceof Majmooa; },
+    function (it, args, kwargs, line) {
+      if (args.length === 0) return new Majmooa();
+      return toMajmooa(args[0], it, line);
+    });
+  interp.types = types;
+
+  /* Ghalti ki qismein — pakro/uthao ke liye */
+  ['Ghalti', 'QeematGhalti', 'QismGhalti', 'NaamGhalti', 'ChaabiGhalti',
+   'HaddGhalti', 'SifarTaqseemGhalti', 'SifatGhalti', 'DawaGhalti',
+   'FileGhalti'].forEach(function (name) {
+    var cls = new UPClass(name, null);
+    cls.isGhalti = true;
+    g.vars.set(name, cls);
+  });
+}
+
+function typeOfValue(interp, v) {
+  var name = qismKaNaam(v);
+  if (interp.types && interp.types[name]) return interp.types[name];
+  if (v instanceof UPInstance) return v.cls;
+  if (v === null) return new UPType('khaali', function (x) { return x === null; },
+    function () { return null; });
+  return new UPType(name, function () { return false; }, function () { return null; });
+}
+
+function isInstanceOf(interp, v, typeOrClass, line) {
+  if (typeOrClass instanceof Jora) {
+    return typeOrClass.items.some(function (t) { return isInstanceOf(interp, v, t, line); });
+  }
+  if (typeOrClass instanceof UPType) {
+    if (typeOrClass.name === 'adad') return isAdad(v) || typeof v === 'boolean';
+    if (typeOrClass.name === 'asharia') return v instanceof Asharia;
+    return typeOrClass.check(v);
+  }
+  if (typeOrClass instanceof UPClass) {
+    if (v instanceof UPGhaltiValue) return ghaltiMatches(typeOrClass.name, v.typeName);
+    if (!(v instanceof UPInstance)) return false;
+    var c = v.cls;
+    while (c) {
+      if (c === typeOrClass) return true;
+      c = c.parent;
+    }
+    return false;
+  }
+  throw ghalti('QismGhalti', 'qism_hai ko doosri daleel qism ya jamaat honi chahiye', line);
+}
+
+/* ============================== Module ============================== */
+
+function installModules(interp) {
+  function module(name, attrs) {
+    var m = new UPModule(name);
+    Object.keys(attrs).forEach(function (k) { m.attrs.set(k, attrs[k]); });
+    interp.modules[name] = m;
+    return m;
+  }
+  function b(name, fn) { return new UPBuiltin(name, fn); }
+
+  /* hisaab — math */
+  module('hisaab', {
+    'pi': new Asharia(Math.PI),
+    'e': new Asharia(Math.E),
+    'jarr': b('jarr', function (it, args, kwargs, line) {
+      var x = numVal(args[0]);
+      if (x < 0) throw ghalti('QeematGhalti', 'manfi adad ki jarr (sqrt) nahi hoti', line);
+      return new Asharia(Math.sqrt(x));
+    }),
+    'sqrt': b('sqrt', function (it, args, kwargs, line) {
+      var x = numVal(args[0]);
+      if (x < 0) throw ghalti('QeematGhalti', 'manfi adad ki jarr (sqrt) nahi hoti', line);
+      return new Asharia(Math.sqrt(x));
+    }),
+    'taaqat': b('taaqat', function (it, args) {
+      return new Asharia(Math.pow(numVal(args[0]), numVal(args[1])));
+    }),
+    'neeche': b('neeche', function (it, args) { return Math.floor(numVal(args[0])); }),
+    'floor': b('floor', function (it, args) { return Math.floor(numVal(args[0])); }),
+    'oopar': b('oopar', function (it, args) { return Math.ceil(numVal(args[0])); }),
+    'ceil': b('ceil', function (it, args) { return Math.ceil(numVal(args[0])); }),
+    'mutlaq': b('mutlaq', function (it, args) { return new Asharia(Math.abs(numVal(args[0]))); }),
+    'sin': b('sin', function (it, args) { return new Asharia(Math.sin(numVal(args[0]))); }),
+    'cos': b('cos', function (it, args) { return new Asharia(Math.cos(numVal(args[0]))); }),
+    'tan': b('tan', function (it, args) { return new Asharia(Math.tan(numVal(args[0]))); }),
+    'log': b('log', function (it, args, kwargs, line) {
+      var x = numVal(args[0]);
+      if (x <= 0) throw ghalti('QeematGhalti', 'log sirf musbat adad ka hota hai', line);
+      var base = args.length > 1 ? numVal(args[1]) : Math.E;
+      return new Asharia(Math.log(x) / Math.log(base));
+    }),
+    'exp': b('exp', function (it, args) { return new Asharia(Math.exp(numVal(args[0]))); }),
+    'zarb_silsila': b('zarb_silsila', function (it, args, kwargs, line) {
+      var n = args[0];
+      if (!isAdad(n) || n < 0) throw ghalti('QeematGhalti', 'zarb_silsila ghair-manfi adad ka hota hai', line);
+      var r = 1;
+      for (var i = 2; i <= n; i++) r *= i;
+      return r;
+    }),
+    'factorial': b('factorial', function (it, args, kwargs, line) {
+      var n = args[0];
+      if (!isAdad(n) || n < 0) throw ghalti('QeematGhalti', 'factorial ghair-manfi adad ka hota hai', line);
+      var r = 1;
+      for (var i = 2; i <= n; i++) r *= i;
+      return r;
+    }),
+    'sab_se_bara': b('sab_se_bara', function (it, args) {
+      return wrapNum(Math.max.apply(null, args.map(numVal)),
+        args.some(isFloaty));
+    }),
+    'sab_se_chhota': b('sab_se_chhota', function (it, args) {
+      return wrapNum(Math.min.apply(null, args.map(numVal)),
+        args.some(isFloaty));
+    })
+  });
+
+  /* be_tarteeb — random */
+  var rngState = (Date.now() % 2147483647) || 12345;
+  function rand() {
+    // mulberry32 — beej (seed) se wohi silsila dobara mil sakta hai
+    rngState |= 0;
+    rngState = (rngState + 0x6D2B79F5) | 0;
+    var t = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  module('be_tarteeb', {
+    'beej': b('beej', function (it, args) {
+      rngState = (numVal(args[0]) | 0) || 12345;
+      return null;
+    }),
+    'seed': b('seed', function (it, args) {
+      rngState = (numVal(args[0]) | 0) || 12345;
+      return null;
+    }),
+    'adad': b('adad', function (it, args, kwargs, line) {
+      if (args.length !== 2 || !isAdad(args[0]) || !isAdad(args[1])) {
+        throw ghalti('QismGhalti', "'be_tarteeb.adad' ko do adad chahiye: adad(1, 100)", line);
+      }
+      var lo = args[0], hi = args[1];
+      if (hi < lo) throw ghalti('QeematGhalti', 'doosra adad pehle se chhota nahi ho sakta', line);
+      return lo + Math.floor(rand() * (hi - lo + 1));
+    }),
+    'randint': b('randint', function (it, args, kwargs, line) {
+      if (args.length !== 2 || !isAdad(args[0]) || !isAdad(args[1])) {
+        throw ghalti('QismGhalti', "'randint' ko do adad chahiye", line);
+      }
+      return args[0] + Math.floor(rand() * (args[1] - args[0] + 1));
+    }),
+    'asharia_adad': b('asharia_adad', function () { return new Asharia(rand()); }),
+    'random': b('random', function () { return new Asharia(rand()); }),
+    'chuno': b('chuno', function (it, args, kwargs, line) {
+      var items = fehristMein(args[0], it, line);
+      if (items.length === 0) throw ghalti('HaddGhalti', 'khaali fehrist se chun nahi sakte', line);
+      return items[Math.floor(rand() * items.length)];
+    }),
+    'choice': b('choice', function (it, args, kwargs, line) {
+      var items = fehristMein(args[0], it, line);
+      if (items.length === 0) throw ghalti('HaddGhalti', 'khaali fehrist se chun nahi sakte', line);
+      return items[Math.floor(rand() * items.length)];
+    }),
+    'hilao': b('hilao', function (it, args, kwargs, line) {
+      if (!Array.isArray(args[0])) throw ghalti('QismGhalti', "'hilao' ko fehrist chahiye", line);
+      var arr = args[0];
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(rand() * (i + 1));
+        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      return null;
+    }),
+    'shuffle': b('shuffle', function (it, args, kwargs, line) {
+      if (!Array.isArray(args[0])) throw ghalti('QismGhalti', "'shuffle' ko fehrist chahiye", line);
+      var arr = args[0];
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(rand() * (i + 1));
+        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      return null;
+    }),
+    'namoona': b('namoona', function (it, args, kwargs, line) {
+      var items = fehristMein(args[0], it, line);
+      var k = args[1];
+      if (!isAdad(k) || k < 0 || k > items.length) {
+        throw ghalti('QeematGhalti', 'namoona ki tadaad theek nahi', line);
+      }
+      var copy = items.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(rand() * (i + 1));
+        var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+      }
+      return copy.slice(0, k);
+    })
+  });
+
+  /* waqt — time */
+  module('waqt', {
+    'ab': b('ab', function () { return new Asharia(Date.now() / 1000); }),
+    'time': b('time', function () { return new Asharia(Date.now() / 1000); }),
+    'aaj': b('aaj', function () {
+      var d = new Date();
+      function pad(n) { return String(n).padStart(2, '0'); }
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }),
+    'ghari': b('ghari', function () {
+      var d = new Date();
+      function pad(n) { return String(n).padStart(2, '0'); }
+      return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    }),
+    'so': b('so', function (it, args) {
+      var secs = Math.min(numVal(args[0]) || 0, 5);
+      if (secs <= 0) return null;
+      if (typeof Atomics !== 'undefined' && typeof SharedArrayBuffer !== 'undefined' &&
+          typeof process !== 'undefined' && process.versions && process.versions.node) {
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, secs * 1000);
+      }
+      // Browser mein so() kuch nahi karta (page jam na ho)
+      return null;
+    }),
+    'sleep': b('sleep', function (it, args) {
+      var secs = Math.min(numVal(args[0]) || 0, 5);
+      if (secs <= 0) return null;
+      if (typeof Atomics !== 'undefined' && typeof SharedArrayBuffer !== 'undefined' &&
+          typeof process !== 'undefined' && process.versions && process.versions.node) {
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, secs * 1000);
+      }
+      return null;
+    })
+  });
+
+  /* json */
+  function toPlain(v, line) {
+    if (v === null || typeof v === 'boolean' || typeof v === 'string' ||
+        typeof v === 'number') return v;
+    if (v instanceof Asharia) return v.v;
+    if (Array.isArray(v)) return v.map(function (x) { return toPlain(x, line); });
+    if (v instanceof Jora) return v.items.map(function (x) { return toPlain(x, line); });
+    if (v instanceof Majmooa) {
+      var out = [];
+      v.map.forEach(function (x) { out.push(toPlain(x, line)); });
+      return out;
+    }
+    if (v instanceof Lughat) {
+      var obj = {};
+      v.map.forEach(function (p) { obj[String(p[0])] = toPlain(p[1], line); });
+      return obj;
+    }
+    throw ghalti('QismGhalti', "'" + qismKaNaam(v) + "' JSON nahi ban sakta", line);
+  }
+  function fromPlain(v) {
+    if (v === null || typeof v === 'boolean' || typeof v === 'string') return v;
+    if (typeof v === 'number') return Number.isInteger(v) ? v : new Asharia(v);
+    if (Array.isArray(v)) return v.map(fromPlain);
+    if (typeof v === 'object') {
+      var dict = new Lughat();
+      Object.keys(v).forEach(function (k) {
+        dict.map.set(chaabiCode(k), [k, fromPlain(v[k])]);
+      });
+      return dict;
+    }
+    return null;
+  }
+  module('json', {
+    'parho': b('parho', function (it, args, kwargs, line) {
+      try { return fromPlain(JSON.parse(String(args[0]))); }
+      catch (e) { throw ghalti('QeematGhalti', 'JSON theek nahi hai: ' + e.message, line); }
+    }),
+    'loads': b('loads', function (it, args, kwargs, line) {
+      try { return fromPlain(JSON.parse(String(args[0]))); }
+      catch (e) { throw ghalti('QeematGhalti', 'JSON theek nahi hai: ' + e.message, line); }
+    }),
+    'likho_json': b('likho_json', function (it, args, kwargs, line) {
+      var indent = kwargs.jagah !== undefined ? kwargs.jagah : kwargs.indent;
+      return JSON.stringify(toPlain(args[0], line), null,
+        isAdad(indent) ? indent : undefined);
+    }),
+    'dumps': b('dumps', function (it, args, kwargs, line) {
+      var indent = kwargs.indent;
+      return JSON.stringify(toPlain(args[0], line), null,
+        isAdad(indent) ? indent : undefined);
+    })
+  });
+}
+
+/* ============================== Public API ============================== */
+
+var VERSION = '1.0.0';
+
+function run(source, io) {
+  var interp = new Interpreter(io || {});
+  interp.run(source);
+  return interp.output;
+}
+
+function createInterpreter(io) {
+  return new Interpreter(io || {});
+}
+
+var UrduPython = {
+  run: run,
+  chalao: run,
+  createInterpreter: createInterpreter,
+  Interpreter: Interpreter,
+  version: VERSION,
+  UPGhalti: UPGhalti
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = UrduPython;
+}
+if (typeof global !== 'undefined') {
+  global.UrduPython = UrduPython;
+}
+
+/* ============================== CLI / REPL (Node) ============================== */
+
+function isNodeMain() {
+  return typeof process !== 'undefined' && process.versions && process.versions.node &&
+    typeof require !== 'undefined' && typeof module !== 'undefined' &&
+    require.main === module;
+}
+
+if (isNodeMain()) {
+  var fs = require('fs');
+  var args = process.argv.slice(2);
+
+  // stdin se aik satar parho (sync) — poochho aur REPL dono ke liye
+  var stdinBuffer = '';
+  var stdinEof = false;
+  function readLineSync() {
+    while (true) {
+      var nl = stdinBuffer.indexOf('\n');
+      if (nl !== -1) {
+        var line = stdinBuffer.slice(0, nl);
+        stdinBuffer = stdinBuffer.slice(nl + 1);
+        return line.replace(/\r$/, '');
+      }
+      if (stdinEof) {
+        if (stdinBuffer.length > 0) {
+          var rest = stdinBuffer;
+          stdinBuffer = '';
+          return rest;
+        }
+        return null;
+      }
+      var buf = Buffer.alloc(4096);
+      var bytes = 0;
+      try { bytes = fs.readSync(0, buf, 0, buf.length, null); }
+      catch (e) { bytes = 0; }
+      if (bytes === 0) stdinEof = true;
+      else stdinBuffer += buf.toString('utf8', 0, bytes);
+    }
+  }
+
+  var cliIo = {
+    likho: function (text) { process.stdout.write(text); },
+    poochho: function (prompt) {
+      if (prompt) process.stdout.write(prompt);
+      var line = readLineSync();
+      if (line === null) throw ghalti('Ghalti', 'input khatam ho gaya (EOF)');
+      return line;
+    }
+  };
+
+  function reportError(e) {
+    if (e instanceof UPGhalti) {
+      process.stderr.write('❌ ' + e.toString() + '\n');
+    } else if (e instanceof TodoSignal || e instanceof JaariSignal) {
+      process.stderr.write("❌ SyntaxGhalti: 'todo'/'jaari' sirf loop ke andar chal sakta hai\n");
+    } else if (e instanceof WapasSignal) {
+      process.stderr.write("❌ SyntaxGhalti: 'wapas' sirf kaam (function) ke andar chal sakta hai\n");
+    } else {
+      process.stderr.write('❌ Ghalti: ' + (e && e.message ? e.message : e) + '\n');
+    }
+    process.exitCode = 1;
+  }
+
+  if (args.length > 0 && (args[0] === '--madad' || args[0] === '--help' || args[0] === '-h')) {
+    process.stdout.write(
+      'UrduPython ' + VERSION + ' — Python jaisi taaqat, apni zubaan mein 🇵🇰\n' +
+      'Python download kiye baghair chalta hai.\n\n' +
+      'Istemaal:\n' +
+      '  node urdupython.js program.upy    program chalao\n' +
+      '  node urdupython.js                REPL (aik aik satar chalao)\n' +
+      '  node urdupython.js --madad        ye madad\n' +
+      '  node urdupython.js --version      version\n');
+  } else if (args.length > 0 && (args[0] === '--version' || args[0] === '-v')) {
+    process.stdout.write('UrduPython ' + VERSION + '\n');
+  } else if (args.length > 0) {
+    var file = args[0];
+    var source;
+    try {
+      source = fs.readFileSync(file, 'utf8');
+    } catch (e) {
+      process.stderr.write("❌ FileGhalti: file '" + file + "' nahi mili\n");
+      process.exitCode = 1;
+      source = null;
+    }
+    if (source !== null) {
+      try {
+        new Interpreter(cliIo).run(source);
+      } catch (e) {
+        reportError(e);
+      }
+    }
+  } else {
+    // REPL
+    process.stdout.write(
+      'UrduPython ' + VERSION + ' — Python jaisi taaqat, apni zubaan mein 🇵🇰\n' +
+      "Madad ke liye 'madad()' likho, band karne ke liye 'band_karo'.\n");
+    var interp = new Interpreter(cliIo);
+    interp.globals.vars.set('band_karo', new UPBuiltin('band_karo', function () {
+      process.exit(0);
+    }));
+    var pending = [];
+    while (true) {
+      process.stdout.write(pending.length === 0 ? '>>> ' : '... ');
+      var line = readLineSync();
+      if (line === null) { process.stdout.write('\n'); break; }
+      var trimmed = line.trim();
+      if (pending.length === 0 && (trimmed === 'band_karo' || trimmed === 'exit' ||
+          trimmed === 'band karo')) break;
+      if (pending.length === 0 && trimmed === '') continue;
+      pending.push(line);
+      // Block abhi jaari hai? (colon par khatam ya indent wali satar)
+      var joined = pending.join('\n');
+      var lastNonEmpty = '';
+      for (var i = pending.length - 1; i >= 0; i--) {
+        if (pending[i].trim() !== '') { lastNonEmpty = pending[i]; break; }
+      }
+      var bracketDepth = 0;
+      var inStr = null;
+      for (var ci = 0; ci < joined.length; ci++) {
+        var c = joined[ci];
+        if (inStr) {
+          if (c === '\\') ci++;
+          else if (c === inStr) inStr = null;
+        } else if (c === '"' || c === "'") inStr = c;
+        else if (c === '(' || c === '[' || c === '{') bracketDepth++;
+        else if (c === ')' || c === ']' || c === '}') bracketDepth--;
+      }
+      var blockOpen = bracketDepth > 0 || /:\s*(#.*)?$/.test(lastNonEmpty) ||
+        /^\s+\S/.test(lastNonEmpty);
+      if (blockOpen && trimmed !== '') continue;
+      if (blockOpen && pending.length === 1 && bracketDepth === 0 &&
+          !/:\s*(#.*)?$/.test(lastNonEmpty)) {
+        // aik satar, block nahi
+      } else if (blockOpen && trimmed === '' && bracketDepth > 0) {
+        continue;
+      }
+      var code = joined;
+      pending = [];
+      if (code.trim() === '') continue;
+      try {
+        var body = parse(code);
+        var value = interp.execBlock(body, interp.globals);
+        // Aik expression ho to jawab chhap do (Python REPL jaisa)
+        if (body.length === 1 && body[0].t === 'expr' && value !== null && value !== undefined) {
+          process.stdout.write(shakalBanao(value, interp) + '\n');
+        }
+      } catch (e) {
+        if (e instanceof UPGhalti) {
+          process.stdout.write('❌ ' + e.toString() + '\n');
+        } else if (e instanceof WapasSignal) {
+          process.stdout.write("❌ SyntaxGhalti: 'wapas' sirf kaam ke andar chal sakta hai\n");
+        } else if (e instanceof TodoSignal || e instanceof JaariSignal) {
+          process.stdout.write("❌ SyntaxGhalti: 'todo'/'jaari' sirf loop ke andar chal sakta hai\n");
+        } else {
+          process.stdout.write('❌ Ghalti: ' + (e && e.message ? e.message : e) + '\n');
+        }
+      }
+    }
+  }
+}
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var EXAMPLES = [{"title": "01 — Salam! Pehli misaal", "code": "likho(\"Assalam-o-Alaikum, Pakistan!\")\nlikho(\"Ye Mantiq hai — apni zubaan mein coding.\")\n\nhar n mein ginti(1, 6):\n    likho(f\"{n} x {n} = {n * n}\")\n"}, {"title": "02 — Hisaab kitaab (calculator)", "code": "# 02 — Hisaab kitaab (calculator)\n# Chalao: node urdupython.js examples/02_hisaab.upy\n\n\nkaam hisaab(pehla, doosra, amal):\n    \"\"\"Do adadon par amal karo, jawab wapas do.\"\"\"\n    agar amal == \"+\":\n        wapas pehla + doosra\n    warnagar amal == \"-\":\n        wapas pehla - doosra\n    warnagar amal == \"*\":\n        wapas pehla * doosra\n    warnagar amal == \"/\":\n        agar doosra == 0:\n            wapas khaali\n        wapas pehla / doosra\n    warna:\n        wapas khaali\n\n\nlikho(\"🧮 UrduPython Calculator\")\nlikho()\n\nkoshish:\n    pehla = asharia(poochho(\"Pehla adad likho: \"))\n    doosra = asharia(poochho(\"Doosra adad likho: \"))\npakro QeematGhalti:\n    likho(\"Ye adad nahi lagta bro — sirf number likho, masalan 12 ya 3.5\")\n    uthao Ghalti(\"calculator band\")\n\namal = poochho(\"Amal chuno (+  -  *  /): \")\njawab = hisaab(pehla, doosra, amal)\n\nagar jawab hai khaali:\n    likho(\"Ye hisaab nahi ho saka — amal ghalat hai ya sifar se taqseem thi.\")\nwarna:\n    likho(f\"Jawab: {pehla} {amal} {doosra} = {jawab}\")\n"}, {"title": "06 — Fun Mode 😄", "code": "# 06 — Fun Mode 😄\n# Mazay walay keywords, asal walon ke saath chalte hain.\n# Ye khayal @zahidcheema119 bhai ka tha — dil se shukriya!\n\nsab_ko_batao(\"Assalam-o-Alaikum, Mantiq Fun Mode mein khush aamdeed!\")\n\nagar_mood_ho qasam_se:\n    sab_ko_batao(\"Mood hai, coding karte hain!\")\nphir_rehne_do:\n    sab_ko_batao(\"Rehne do, chai piyo.\")\n\ndua_karo:\n    jawab = 10 / 0\nnazar_lag_gayi SifarTaqseemGhalti:\n    sab_ko_batao(\"Nazar lag gayi! Sifar se taqseem nahi hoti.\")\naane_do_abbu_ko:\n    sab_ko_batao(\"Aane do Abbu ko, woh theek kar dein ge.\")\n"}];
+  var codeEl = document.getElementById('code');
+  var linesEl = document.getElementById('lines');
+  var outputEl = document.getElementById('output');
+  var selectEl = document.getElementById('examples');
+  var statusEl = document.getElementById('status');
+
+  EXAMPLES.forEach(function (ex, i) {
+    var opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = ex.title;
+    selectEl.appendChild(opt);
+  });
+
+  function updateLines() {
+    var n = codeEl.value.split('\n').length;
+    var html = '';
+    for (var i = 1; i <= n; i++) html += i + '<br>';
+    linesEl.innerHTML = html;
+    linesEl.scrollTop = codeEl.scrollTop;
+  }
+  codeEl.addEventListener('input', updateLines);
+  codeEl.addEventListener('scroll', function () { linesEl.scrollTop = codeEl.scrollTop; });
+  codeEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var s = codeEl.selectionStart;
+      codeEl.setRangeText('    ', s, codeEl.selectionEnd, 'end');
+      updateLines();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      chalao();
+    }
+  });
+
+  selectEl.addEventListener('change', function () {
+    codeEl.value = EXAMPLES[Number(selectEl.value)].code;
+    updateLines();
+    outputEl.innerHTML = '<span class="hint">Misaal tayyar hai — ▶ Chalao dabao.</span>';
+    statusEl.textContent = '';
+  });
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function chalao() {
+    outputEl.textContent = '';
+    statusEl.textContent = 'chal raha hai…';
+    var shuru = performance.now();
+    try {
+      UrduPython.run(codeEl.value, {
+        likho: function (text) {
+          outputEl.appendChild(document.createTextNode(text));
+          outputEl.scrollTop = outputEl.scrollHeight;
+        },
+        poochho: function (prompt) {
+          var ans = window.prompt(prompt || '');
+          return ans === null ? '' : ans;
+        }
+      });
+      var waqt = Math.round(performance.now() - shuru);
+      statusEl.textContent = '✅ ho gaya (' + waqt + ' ms)';
+      if (outputEl.textContent === '') {
+        outputEl.innerHTML = '<span class="hint">Program chal gaya, lekin kuch chhapa nahi. likho(...) istemaal karo.</span>';
+      }
+    } catch (e) {
+      var msg = e && e.toString ? e.toString() : String(e);
+      outputEl.innerHTML += '<span class="ghalti">❌ ' + escapeHtml(msg) + '</span>';
+      statusEl.textContent = '❌ ghalti';
+    }
+  }
+
+  document.getElementById('chalao').addEventListener('click', chalao);
+  document.getElementById('saaf').addEventListener('click', function () {
+    outputEl.innerHTML = '<span class="hint">Output saaf ho gaya.</span>';
+    statusEl.textContent = '';
+  });
+
+
+  codeEl.value = EXAMPLES[0].code;
+  updateLines();
+})();
+</script>
+</body>
+</html>
